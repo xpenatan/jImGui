@@ -421,6 +421,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Get release version
+        if: ${{ inputs.isRelease }}
         id: version
         run: |
           python3 - <<'PY'
@@ -600,6 +601,14 @@ jobs:
           retry_on: error
           command: ./gradlew publishRelease
 
+      - name: Set snapshot version
+        if: ${{ inputs.shouldUpload && !inputs.isRelease }}
+        run: |
+          sha=${{ steps.generated_commit.outputs.sha }}
+          version="${sha:0:7}-SNAPSHOT"
+          echo "ORG_GRADLE_PROJECT_jImGuiSnapshot=$version" >> "$GITHUB_ENV"
+          echo "Publishing $version from $sha" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Prepare Snapshot deploy files
         if: ${{ inputs.shouldUpload && !inputs.isRelease }}
         run: ./gradlew prepareSnapshot
@@ -608,7 +617,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: ${{ inputs.shouldUpload && !inputs.isRelease }}
         with:
-          name: snapshot-deploy-${{ steps.version.outputs.value }}-${{ github.run_number }}
+          name: snapshot-deploy-${{ env.ORG_GRADLE_PROJECT_jImGuiSnapshot }}-${{ github.run_number }}
           path: ./build/snapshot-deploy/
 
       - name: Upload Snapshot to repository

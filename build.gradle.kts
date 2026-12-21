@@ -66,12 +66,17 @@ allprojects  {
     }
 }
 
+val checkoutSnapshot = providers.exec {
+    workingDir(rootDir)
+    commandLine("git", "rev-parse", "HEAD")
+}.standardOutput.asText.map { "${it.trim().take(7)}-SNAPSHOT" }
+
 easyPublishing {
     modules(publishingModules.keys.toList())
 
     groupId.set(libs.versions.jImGuiGroup)
     releaseVersion.set(libs.versions.jImGuiRelease)
-    snapshotVersion.set(libs.versions.jImGuiSnapshot)
+    snapshotVersion.set(providers.gradleProperty("jImGuiSnapshot").orElse(checkoutSnapshot))
 
     snapshotRepositoryUrl.set("https://central.sonatype.com/repository/maven-snapshots/")
     releaseRepositoryUrl.set("https://central.sonatype.com")

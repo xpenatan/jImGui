@@ -3,7 +3,7 @@
 ![Build](https://github.com/xpenatan/jImGui/actions/workflows/snapshot.yml/badge.svg)
 
 [![Maven Central Version](https://img.shields.io/maven-central/v/com.github.xpenatan.jImGui/imgui-core)](https://central.sonatype.com/namespace/com.github.xpenatan.jImGui)
-[![Static Badge](https://img.shields.io/badge/snapshot---SNAPSHOT-red)](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/com/github/xpenatan/jImGui/)
+[![Snapshots](https://img.shields.io/badge/snapshot-commit--SNAPSHOT-red)](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/com/github/xpenatan/jImGui/)
 
 jImGui is a java binding for C++ [dear-imgui](https://github.com/ocornut/imgui). <br>
 It uses webidl file to generate java methods with the help of [jParser](https://github.com/xpenatan/jParser). <br>
@@ -37,16 +37,17 @@ Note:
 
 ## Setup
 
-    jImGuiVersion = "-SNAPSHOT"
-    libFdxVersion = "-SNAPSHOT"
+Use the version shown in a successful [snapshot build](https://github.com/xpenatan/jImGui/actions/workflows/snapshot.yml).
+`<commit>` is the first seven characters of the jImGui commit after code generation.
 
-```groovy
-// Add repository to Root gradle
+    jImGuiVersion = "<commit>-SNAPSHOT"
+    libFdxVersion = "62219e0-SNAPSHOT"
+
+```kotlin
 repositories {
     mavenLocal()
     mavenCentral()
-    maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
-    maven { url "https://oss.sonatype.org/content/repositories/releases/" }
+    maven("https://central.sonatype.com/repository/maven-snapshots/")
 }
 ```
 
@@ -99,11 +100,10 @@ version are configured in `gradle/libs.versions.toml`:
 ```toml
 [versions]
 examplesUseMavenArtifacts = "true"
-repoLibVersion = "-SNAPSHOT"
+repoLibVersion = "<commit>-SNAPSHOT"
 ```
 
-`repoLibVersion` is used directly as the Maven artifact version. Set it to
-`-SNAPSHOT`, a release such as `1.92.9b.0`, or any other published version.
+Set `repoLibVersion` to a published jImGui snapshot or release such as `1.92.9b.0`.
 Set `examplesUseMavenArtifacts=false` in the root `local.properties` file to
 use the jImGui projects in this checkout.
 
