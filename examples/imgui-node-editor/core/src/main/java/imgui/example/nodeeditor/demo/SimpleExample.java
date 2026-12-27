@@ -1,40 +1,38 @@
 package imgui.example.nodeeditor.demo;
 
-import imgui.ImGui;
-import imgui.ImTemp;
-import imgui.ImVec2;
-import imgui.extension.nodeeditor.EditorContext;
-import imgui.extension.nodeeditor.NodeEditor;
+import static imgui.extension.nodeeditor.NodeEditorLoader.nodeEditor;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.extension.nodeeditor.PinKind;
 
 public class SimpleExample {
 
-    public static void render(EditorContext editorContext) {
-        NodeEditor.SetCurrentEditor(editorContext);
+    public static void render(long editorContext) {
+        nodeEditor().SetCurrentEditor(editorContext);
 
-        NodeEditor.Begin("My Editor", ImTemp.ImVec2_1(0, 0));
+        nodeEditor().Begin("My Editor", temp().ImVec2_1(0, 0));
 
         int uniqueId = 1;
         {
-            NodeEditor.BeginNode(uniqueId++);
-            ImGui.Text("Node A");
+            nodeEditor().BeginNode(uniqueId++);
+            imGui().Text("Node A");
             {
-                NodeEditor.BeginPin(uniqueId++, PinKind.Input);
-                ImGui.Text("-> In");
-                NodeEditor.EndPin();
+                nodeEditor().BeginPin(uniqueId++, PinKind.Input);
+                imGui().Text("-> In");
+                nodeEditor().EndPin();
             }
 
-            ImGui.SameLine();
+            imGui().SameLine();
 
             {
-                NodeEditor.BeginPin(uniqueId++, PinKind.Output);
-                ImGui.Text("-> Out");
-                NodeEditor.EndPin();
+                nodeEditor().BeginPin(uniqueId++, PinKind.Output);
+                imGui().Text("-> Out");
+                nodeEditor().EndPin();
             }
-            NodeEditor.EndNode();
+            nodeEditor().EndNode();
         }
 
-        NodeEditor.End();
-        NodeEditor.SetCurrentEditor(EditorContext.NULL);
+        nodeEditor().End();
+        nodeEditor().SetCurrentEditor(0L);
     }
 }

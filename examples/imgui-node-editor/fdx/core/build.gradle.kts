@@ -16,6 +16,6 @@ dependencies {
         compileOnlyApi(libs.jImGuiNodeEditorCore)
     }
     else {
-        compileOnlyApi(project(":extensions:imgui-node-editor:nodeeditor-core"))
+        compileOnlyApi(project(":extensions:imgui-node-editor:core"))
     }
 }

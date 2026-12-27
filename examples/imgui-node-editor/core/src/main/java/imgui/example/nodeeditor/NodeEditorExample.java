@@ -1,26 +1,28 @@
 package imgui.example.nodeeditor;
 
-import com.github.xpenatan.jparser.runtime.helper.NativeString;
+import static imgui.ImGuiLoader.api;
+import static imgui.extension.nodeeditor.NodeEditorLoader.nodeEditor;
+import imgui.extension.nodeeditor.NativeString;
 import imgui.example.nodeeditor.demo.BlueprintExample;
 import imgui.example.nodeeditor.demo.SimpleExample;
 import imgui.example.renderer.ImGuiRenderer;
-import imgui.extension.nodeeditor.Config;
-import imgui.extension.nodeeditor.EditorContext;
-import imgui.extension.nodeeditor.LoadSaveSettingsListener;
-import imgui.extension.nodeeditor.NodeEditor;
+import imgui.extension.nodeeditor.LoadSaveSettingsListenerImpl;
+import imgui.extension.nodeeditor.LoadSaveSettingsListenerRegistration;
+import imgui.extension.nodeeditor.NodeEditorLoader;
 import imgui.extension.nodeeditor.SaveReasonFlags;
 
 public class NodeEditorExample extends ImGuiRenderer {
 
-    private EditorContext editorContext;
+    private long editorContext;
+    private LoadSaveSettingsListenerRegistration listener;
 
     private BlueprintExample blueprintExample;
 
     @Override
     public void show() {
         super.show();
-        Config config  = new Config();
-        editorContext = NodeEditor.CreateEditor(new LoadSaveSettingsListener() {
+        listener = NodeEditorLoader.api().createLoadSaveSettingsListenerRegistration();
+        listener.setCallback(new LoadSaveSettingsListenerImpl() {
             @Override
             public void onLoad(NativeString data) {
             }
@@ -31,6 +33,7 @@ public class NodeEditorExample extends ImGuiRenderer {
             }
         });
 
+        editorContext = nodeEditor().CreateEditor(listener);
         blueprintExample = new BlueprintExample();
     }
 
@@ -44,6 +47,7 @@ public class NodeEditorExample extends ImGuiRenderer {
     public void dispose() {
         super.dispose();
 
-        NodeEditor.DestroyEditor(editorContext);
+        nodeEditor().DestroyEditor(editorContext);
+        listener.close();
     }
 }

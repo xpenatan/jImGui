@@ -14,7 +14,7 @@ android {
 
     sourceSets {
         named("main") {
-            jniLibs.directories.add("$projectDir/../../builder/build/c++/libs/android")
+            jniLibs.directories.add("$projectDir/../../builder/build/staged/android")
         }
     }
 
@@ -36,14 +36,11 @@ android {
 }
 
 dependencies {
-    api(project(":imgui:shared:jni"))
-    api(libs.bundles.jParserAndroidJniArtifacts)
-}
-
-tasks.named("clean") {
-    doFirst {
-        val srcPath = "$projectDir/src/main/java"
-        project.delete(files(srcPath))
+    // Android supplies its own native libraries through jniLibs.
+    api(project(":imgui:bindings:jni")) {
+        attributes {
+            attribute(Attribute.of("com.github.xpenatan.jparser.target", String::class.java), "bindings")
+        }
     }
 }
 

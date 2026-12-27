@@ -1,11 +1,9 @@
 package imgui.example.basic.renderer;
 
-import com.github.xpenatan.jParser.api.NativeObject;
-import com.github.xpenatan.jparser.runtime.helper.NativeFloatArray;
-import imgui.ImGui;
+import static imgui.ImGuiLoader.internal;
+import static imgui.ImGuiLoader.imGui;
 import imgui.enums.ImGuiDataType;
 import imgui.enums.ImGuiInputTextFlags;
-import imgui.ImGuiInternal;
 import imgui.enums.ImGuiMouseButton;
 import imgui.enums.ImGuiSliderFlags;
 import imgui.ImGuiString;
@@ -13,10 +11,10 @@ import imgui.ImGuiWindow;
 
 public class EditTextRenderer implements UIRenderer {
 
-    private final NativeFloatArray imguiFloat1 = new NativeFloatArray(1);
-    private final NativeFloatArray imguiFloat2 = new NativeFloatArray(2);
-    private final NativeFloatArray imguiFloat3 = new NativeFloatArray(3);
-    private final NativeFloatArray imguiFloat4 = new NativeFloatArray(4);
+    private final float[] imguiFloat1 = new float[1];
+    private final float[] imguiFloat2 = new float[2];
+    private final float[] imguiFloat3 = new float[3];
+    private final float[] imguiFloat4 = new float[4];
 
     private final ImGuiString imguiString1 = new ImGuiString();
     private final ImGuiString imguiString2 = new ImGuiString();
@@ -34,35 +32,35 @@ public class EditTextRenderer implements UIRenderer {
 
 
         int id = 93123;
-        ImGuiWindow window = ImGuiInternal.GetCurrentWindow();
-        ImGui.Text("Click Drag");
-        if(ImGui.IsItemClicked(ImGuiMouseButton.Left)) {
+        ImGuiWindow window = internal().GetCurrentWindow();
+        imGui().Text("Click Drag");
+        if(imGui().IsItemClicked(ImGuiMouseButton.Left)) {
             flag = true;
             System.out.println("Item Clicked");
         }
-        if(flag && ImGui.IsMouseReleased(ImGuiMouseButton.Left)) {
+        if(flag && imGui().IsMouseReleased(ImGuiMouseButton.Left)) {
             System.out.println("Mouse Released");
             flag = false;
         }
         if(flag) {
-            ImGuiInternal.SetActiveID(id, window);
+            internal().SetActiveID(id, window);
         }
         ImGuiSliderFlags flags = ImGuiSliderFlags.None;
-        if(ImGuiInternal.DragBehavior(id, ImGuiDataType.Float, imguiFloat1, 0.1f, NativeObject.NULL, NativeObject.NULL, format, flags)) {
+        if(internal().DragFloatBehavior(id, ImGuiDataType.Float, imguiFloat1, 0.1f, 0L, 0L, format, flags)) {
             System.out.println("Dragging");
         }
 
-        ImGui.DragFloat("TestFloat", imguiFloat1);
-        ImGui.DragFloat2("TestFloat2", imguiFloat2);
-        ImGui.DragFloat3("TestFloat3", imguiFloat3);
-        ImGui.DragFloat4("TestFloat4", imguiFloat4, 0.01f, -2, 2);
+        imGui().DragFloat("TestFloat", imguiFloat1);
+        imGui().DragFloat2("TestFloat2", imguiFloat2);
+        imGui().DragFloat3("TestFloat3", imguiFloat3);
+        imGui().DragFloat4("TestFloat4", imguiFloat4, 0.01f, -2, 2);
 
-        if(ImGui.InputText("TestString1", imguiString1, imguiString1.getSize())) {
+        if(imGui().InputText("TestString1", imguiString1.bytes(), imguiString1.getSize())) {
             String value = imguiString1.getValue();
             System.out.println("value 1: " + value);
         }
         imguiString2.setValue(value);
-        if(ImGui.InputText("TestString2", imguiString2, imguiString2.getSize(), ImGuiInputTextFlags.EnterReturnsTrue)) {
+        if(imGui().InputText("TestString2", imguiString2.bytes(), imguiString2.getSize(), ImGuiInputTextFlags.EnterReturnsTrue)) {
             value = imguiString2.getValue();
             System.out.println("value 2: " + value);
         }

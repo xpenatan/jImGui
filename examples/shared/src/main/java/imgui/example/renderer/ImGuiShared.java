@@ -1,7 +1,7 @@
 package imgui.example.renderer;
 
-import imgui.ImGui;
-import imgui.ImTemp;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.ImTextureRef;
 import imgui.enums.ImGuiConfigFlags;
 
@@ -21,8 +21,8 @@ public final class ImGuiShared {
             throw new IllegalArgumentException("ImGui example backend cannot be null");
         }
         ImGuiShared.backend = backend;
-        ImGui.GetIO().set_ConfigFlags(ImGuiConfigFlags.DockingEnable.or(ImGuiConfigFlags.ViewportsEnable));
-        ImGui.StyleColorsDark();
+        imGui().GetIO().setConfigFlags(ImGuiConfigFlags.DockingEnable.or(ImGuiConfigFlags.ViewportsEnable));
+        imGui().StyleColorsDark();
     }
 
     public static void beginFrame() {
@@ -87,7 +87,7 @@ public final class ImGuiShared {
     }
 
     public static ImTextureRef textureRef(ExampleTexture texture) {
-        return ImTemp.ImTextureRef_1(texture.id());
+        return temp().ImTextureRef_1(texture.id());
     }
 
     public static int framesPerSecond() {

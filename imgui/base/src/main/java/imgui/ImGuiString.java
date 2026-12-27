@@ -1,74 +1,47 @@
 package imgui;
 
-import com.github.xpenatan.jparser.runtime.helper.NativeByteArray;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
-public class ImGuiString extends NativeByteArray {
+/** NUL-terminated UTF-8 edit buffer for the InputText family. */
+public final class ImGuiString {
+    private byte[] bytes;
 
-    public final static ImGuiString NULL = native_new();
-    public static ImGuiString TMP_1 = new ImGuiString();
+    public ImGuiString() { this(256); }
 
-    private static byte[] tempBytes = new byte[1000];
-
-    public static ImGuiString native_new() {
-        return new ImGuiString((byte) 0, (char) 0);
-    }
-
-    private ImGuiString(byte v, char c) {
-        super(v, c);
-    }
-
-    public ImGuiString() {
-        this(256);
-    }
-
-    public ImGuiString(int bufferSize) {
-        super(bufferSize);
+    public ImGuiString(int capacity) {
+        if (capacity < 1) throw new IllegalArgumentException("Capacity must include the NUL terminator");
+        bytes = new byte[capacity];
     }
 
     public ImGuiString(String text) {
-        this(text.length());
+        this();
         setValue(text);
     }
 
-    public void resizeBuffer(int newBufferSize) {
-        resize(newBufferSize);
+    public int getSize() { return bytes.length; }
+
+    public byte[] bytes() { return bytes; }
+
+    public void resizeBuffer(int capacity) {
+        if (capacity < 1) throw new IllegalArgumentException("Capacity must include the NUL terminator");
+        bytes = Arrays.copyOf(bytes, capacity);
+        bytes[capacity - 1] = 0;
     }
 
     public void setValue(CharSequence value) {
-        int size = value.length();
-        int sizeEndLine = size + 1;
-        int dataSize = getSize();
-        if(sizeEndLine > dataSize) {
-            resize(sizeEndLine);
-        }
-        else {
-            // setting value 0 to a bigger buffer makes imgui ignore junk characters
-            byte val = 0;
-            setValue(size, val);
-        }
-        for(int i = 0; i < size; i++) {
-            char c = value.charAt(i);
-            setValue(i, (byte)c);
-        }
+        byte[] utf8 = value.toString().getBytes(StandardCharsets.UTF_8);
+        if (utf8.length >= bytes.length) resizeBuffer(utf8.length + 1);
+        System.arraycopy(utf8, 0, bytes, 0, utf8.length);
+        bytes[utf8.length] = 0;
     }
 
     public String getValue() {
-        int bufferSize = getSize();
-        int size = 0;
-        for(int i = 0; i < bufferSize; i++) {
-            byte value = getValue(i);
-            if(value == 0 || value == 3) {
-                // 3 = End of text
-                size = i;
-                break;
-            }
-            tempBytes[i] = value;
-        }
-        return new String(tempBytes, 0, size);
+        int end = 0;
+        while (end < bytes.length && bytes[end] != 0) end++;
+        return new String(bytes, 0, end, StandardCharsets.UTF_8);
     }
 
     @Override
-    public String toString() {
-        return getValue();
-    }
+    public String toString() { return getValue(); }
 }

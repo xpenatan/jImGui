@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Texture;
 import imgui.example.renderer.ExampleTexture;
 import imgui.example.renderer.ImGuiRenderer;
 import imgui.example.renderer.gdx.GdxGraphicsAdapter;
+import imgui.example.renderer.gdx.GdxExampleOptions;
 import imgui.example.renderer.gdx.GdxImGuiExampleApplication;
 import imgui.gdx.ImGuiGdxLwjgl3GLImpl;
 
@@ -16,6 +17,7 @@ import java.nio.ByteBuffer;
 
 public class Main {
     public static void main(String[] args) {
+        GdxExampleOptions.apply(args);
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
         config.setWindowedMode(1444, 800);
         config.setTitle("ImGui GDX GL JNI Basic Example");

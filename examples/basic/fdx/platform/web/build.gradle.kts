@@ -2,24 +2,20 @@ plugins {
     id("java")
 }
 
-val wasmLibraries by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
-
 dependencies {
     implementation(project(":examples:basic:fdx:core"))
 
     if(rootProject.extra["examplesUseMavenArtifacts"] as Boolean) {
         implementation(libs.jImGuiImguiWeb)
-        wasmLibraries(libs.jImGuiImguiWebWasm)
+        runtimeOnly(libs.jImGuiImguiWebWasm)
     }
     else {
-        implementation(project(":imgui:web:wasm"))
-        wasmLibraries(project(path = ":imgui:web:wasm", configuration = "wasmRuntimeElements"))
+        implementation(project(":imgui:bindings:web"))
+        runtimeOnly(project(path = ":imgui:bindings:web", configuration = "wasmRuntimeElements"))
     }
-    implementation(libs.libFdxImguiExt)
 
+    implementation(libs.teavmJsoApis)
+    implementation(libs.teavmTooling)
     implementation(libs.libFdxBackendWeb)
     implementation(libs.libFdxGlWeb)
     implementation(libs.libFdxWgpuWeb)
@@ -40,18 +36,9 @@ fun registerFdxWebTask(name: String, graphics: String? = null) {
             "Build the libfdx WebGPU WASM basic example (default)"
         }
         mainClass.set("imgui.example.basic.Build")
-        classpath = sourceSets["main"].runtimeClasspath + wasmLibraries
-        inputs.files(wasmLibraries)
+        classpath = sourceSets["main"].runtimeClasspath
         if(graphics != null) {
             systemProperty("imgui.graphics", graphics)
-        }
-        doLast {
-            copy {
-                from(wasmLibraries.map { zipTree(it) }) {
-                    include("*.js", "*.wasm")
-                }
-                into(layout.buildDirectory.dir("dist/scripts"))
-            }
         }
     }
 }

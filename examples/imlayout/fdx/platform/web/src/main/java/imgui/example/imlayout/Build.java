@@ -1,6 +1,6 @@
 package imgui.example.imlayout;
 
-import io.github.libfdx.backend.web.WebBuilder;
+import io.github.libfdx.backend.web.project.WebBuilder;
 import org.teavm.tooling.ConsoleTeaVMToolLog;
 
 import java.nio.file.Path;
@@ -8,7 +8,7 @@ import java.nio.file.Path;
 public class Build {
 
     public static void main(String[] args) {
-        WebBuilder.wasm()
+        WebBuilder.create()
                 .classpathFromCurrentJvm()
                 .webappDirectory(Path.of("build/dist"))
                 .cacheDirectory(Path.of("build/teavm-cache"))

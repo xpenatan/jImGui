@@ -1,12 +1,12 @@
 package imgui.example.renderer;
 
 import io.github.libfdx.Fdx;
-import io.github.libfdx.graphics.GraphicsAttachmentProvider;
+import io.github.libfdx.graphics.attachment.GraphicsAttachmentProvider;
 import io.github.libfdx.graphics.GraphicsContext;
-import io.github.libfdx.graphics.Texture;
-import io.github.libfdx.graphics.TextureDescriptor;
-import io.github.libfdx.imgui.FdxImGui;
-import io.github.libfdx.imgui.FdxImGuiRenderer;
+import io.github.libfdx.graphics.texture.Texture;
+import io.github.libfdx.graphics.texture.TextureDescriptor;
+import imgui.fdx.FdxImGui;
+import imgui.fdx.FdxImGuiRenderer;
 
 import java.nio.ByteBuffer;
 

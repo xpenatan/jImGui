@@ -1,0 +1,123 @@
+[NoDelete]
+interface ImVec2 {
+};
+
+[NoDelete]
+interface ImRect {
+};
+
+
+interface ImLayout {
+    void ImLayout();
+
+    readonly attribute long WRAP_PARENT;
+    readonly attribute long MATCH_PARENT;
+    readonly attribute long MATCH_WRAP_PARENT;
+
+    // Debug
+    [BindTo="DrawBoundingBox_1"] void DrawBoundingBox__1(float x1, float y1, float x2, float y2, long r, long g, long b, optional long a, optional boolean clipping);
+    [BindTo="DrawBoundingBox_2"] void DrawBoundingBox__2([Const, Ref] ImVec2 min, [Const, Ref] ImVec2 max, long r, long g, long b, optional long a, optional boolean clipping);
+    [BindTo="DrawBoundingBox_3"] void DrawBoundingBox__3([Const, Ref] ImRect rect, long r, long g, long b, optional long a, optional boolean clipping);
+    void ShowLayoutDebug();
+    void ShowLayoutDebugClipping();
+
+    // Layout
+    [BindTo="BeginLayout_1"] void BeginLayout__1(long id, float sizeX, float sizeY, [Const, Ref] optional ImGuiLayoutOptions options);
+    [BindTo="BeginLayout_2"] void BeginLayout__2([Const]DOMString id, float sizeX, float sizeY, [Const, Ref] optional ImGuiLayoutOptions options);
+    ImGuiLayout GetCurrentLayout();
+    void SetOrientation(ImOrientation orientation);
+    void EndLayout();
+
+    // Align view
+    [BindTo="BeginAlign_1"] void BeginAlign__1(long id, float sizeX, float sizeY, optional float alignX, optional float alignY, optional float offsetX, optional float offsetY, [Const, Ref] optional ImGuiLayoutOptions options);
+    [BindTo="BeginAlign_2"] void BeginAlign__2([Const]DOMString id, float sizeX, float sizeY, optional float alignX, optional float alignY, optional float offsetX, optional float offsetY, [Const, Ref] optional ImGuiLayoutOptions options);
+    void AlignLayout(float alignX, float alignY, optional float offsetX, optional float offsetY);
+    void EndAlign();
+
+    // Custom Collapse Layout
+    boolean BeginCollapseLayout([Const]DOMString id, [Const]DOMString title, float sizeX, float sizeY);
+    boolean BeginCollapseLayout([Const]DOMString id, [Const]DOMString title, float sizeX, float sizeY, [Ref] ImGuiCollapseLayoutOptions option);
+    [BindTo="BeginCollapseLayout_2"] void BeginCollapseLayout__2([Const]DOMString id, boolean[] isOpen, [Const]DOMString title, float sizeX, float sizeY);
+    [BindTo="BeginCollapseLayout_2"] void BeginCollapseLayout__2([Const]DOMString id, boolean[] isOpen, [Const]DOMString title, float sizeX, float sizeY, [Ref] ImGuiCollapseLayoutOptions option);
+    void EndCollapseFrameLayout();
+    void EndCollapseLayout();
+    boolean BeginCollapseLayoutEx([Const]DOMString id, [Const]DOMString title, float sizeX, float sizeY);
+    boolean BeginCollapseLayoutEx([Const]DOMString id, [Const]DOMString title, float sizeX, float sizeY, [Ref] ImGuiCollapseLayoutOptions option);
+    [BindTo="BeginCollapseLayoutEx_2"] boolean BeginCollapseLayoutEx__2(long id, [Const]DOMString title, float sizeX, float sizeY);
+    [BindTo="BeginCollapseLayoutEx_2"] boolean BeginCollapseLayoutEx__2(long id, [Const]DOMString title, float sizeX, float sizeY, [Ref] ImGuiCollapseLayoutOptions option);
+    [BindTo="BeginCollapseLayoutEx_3"] void BeginCollapseLayoutEx__3([Const]DOMString id, boolean[] isOpen, [Const]DOMString title, float sizeX, float sizeY);
+    [BindTo="BeginCollapseLayoutEx_3"] void BeginCollapseLayoutEx__3([Const]DOMString id, boolean[] isOpen, [Const]DOMString title, float sizeX, float sizeY, [Ref] ImGuiCollapseLayoutOptions option);
+
+    // Calculate content size
+    void BeginBoundingBox();
+    [Ref] LayoutRect EndBoundingBox();
+
+    float GetTableContentHeight();
+
+    // Tree
+    void BeginGlobalTree();
+    void EndGlobalTree();
+    [BindTo="BeginTree_1"] void BeginTree__1([Const]DOMString treeIdStr);
+    [BindTo="BeginTree_2"] void BeginTree__2(long id);
+    void EndTree();
+    void BeginTreeLayout(float height, boolean isLeaf, boolean isSelected);
+    void BeginTreeLayout(float height, boolean isLeaf, boolean isSelected, boolean isOpen);
+    boolean EndTreeLayout();
+    boolean IsTreeOpen();
+    float GetTreeHeight(float padding);
+
+    // Custom button behavior
+    long ButtonBehavior(long id, [Const, Ref]ImRect bb, boolean isSelected, optional long selectedColor, optional long hoveredColor, optional long hoveredStrokeColor, optional long flags, optional float clickDelay);
+
+    // Custom DPI Utils
+    void ScaleAllSizes(float scale_factor);
+    float GetDPIScale();
+};
+
+interface ImGuiLayoutOptions {
+    void ImGuiLayoutOptions();
+    attribute boolean clipping;
+    attribute float paddingLeft;
+    attribute float paddingRight;
+    attribute float paddingTop;
+    attribute float paddingBottom;
+};
+
+interface ImGuiCollapseLayoutOptions {
+    void ImGuiCollapseLayoutOptions();
+    attribute unsigned long arrowColor;
+    attribute unsigned long arrowBackgroundHoveredColor;
+    attribute unsigned long arrowBackgroundClickedColor;
+    attribute unsigned long frameColor;
+    attribute unsigned long borderColor;
+    attribute long borderRound;
+    attribute long roundingCorners;
+    attribute boolean openDefault;
+};
+ImGuiCollapseLayoutOptions implements ImGuiLayoutOptions;
+
+interface ImGuiLayout {
+    [Value] attribute ImLayoutVec2 position;
+    [Value] attribute ImLayoutVec2 size;
+
+    [Value] ImLayoutVec2 getAbsoluteSize();
+    [Value] ImLayoutVec2 getAbsoluteSizePadding();
+    [Value] ImLayoutVec2 getContentSize();
+    [Value] ImLayoutVec2 getPositionPadding();
+};
+
+enum ImOrientation {
+    "NONE",
+    "HORIZONTAL",
+    "VERTICAL"
+};
+interface ImLayoutVec2 {
+    void ImLayoutVec2();
+    attribute float x;
+    attribute float y;
+};
+
+interface LayoutRect {
+    [Ref] attribute ImLayoutVec2 Min;
+    [Ref] attribute ImLayoutVec2 Max;
+};

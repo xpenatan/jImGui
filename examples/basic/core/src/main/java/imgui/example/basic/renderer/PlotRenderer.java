@@ -1,31 +1,30 @@
 package imgui.example.basic.renderer;
 
-import com.github.xpenatan.jparser.runtime.helper.NativeFloatArray;
-import imgui.ImGui;
-import imgui.ImTemp;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.example.renderer.ImGuiShared;
 
 public class PlotRenderer implements UIRenderer {
 
-    NativeFloatArray floatArray;
+    float[] floatArray;
     int values_offset = 0;
     double refresh_time = 0.0;
     int maxScale = 60;
 
     public PlotRenderer() {
-        floatArray = new NativeFloatArray(90);
+        floatArray = new float[90];
     }
 
     public void render() {
         if(refresh_time == 0.0) {
-            refresh_time = ImGui.GetTime();
+            refresh_time = imGui().GetTime();
         }
-        int size = floatArray.getSize();
+        int size = floatArray.length;
         int framesPerSecond = ImGuiShared.framesPerSecond();
         float updateRate = 5f;
-        while (refresh_time < ImGui.GetTime()) // Create data at fixed 60 Hz rate for the demo
+        while (refresh_time < imGui().GetTime()) // Create data at fixed 60 Hz rate for the demo
         {
-            floatArray.setValue(values_offset, framesPerSecond);
+            floatArray[values_offset] = framesPerSecond;
             values_offset = (values_offset + 1) % size;
             refresh_time += 1.0f / updateRate;
         }
@@ -34,7 +33,7 @@ public class PlotRenderer implements UIRenderer {
         }
 
         String overlay = "FPS " + framesPerSecond;
-        ImGui.PlotLines("##Lines", floatArray, size, values_offset, overlay, 0.0f, maxScale, ImTemp.ImVec2_1(-1, 80.0f));
+        imGui().PlotLines("##Lines", floatArray, size, values_offset, overlay, 0.0f, maxScale, temp().ImVec2_1(-1, 80.0f));
     }
 
     @Override

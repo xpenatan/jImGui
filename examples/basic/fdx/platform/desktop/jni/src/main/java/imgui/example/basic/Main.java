@@ -2,11 +2,11 @@ package imgui.example.basic;
 
 import io.github.libfdx.backend.desktop.DesktopApplicationBackend;
 import io.github.libfdx.backend.desktop.DesktopApplicationConfig;
-import io.github.libfdx.backend.desktop.DesktopOpenGLProvider;
-import io.github.libfdx.backend.desktop.DesktopVulkanProvider;
-import io.github.libfdx.graphics.GraphicsAttachmentProvider;
+import io.github.libfdx.backend.desktop.gl.DesktopOpenGLProvider;
+import io.github.libfdx.backend.desktop.vulkan.DesktopVulkanProvider;
+import io.github.libfdx.graphics.attachment.GraphicsAttachmentProvider;
 import io.github.libfdx.graphics.wgpu.WGPUProvider;
-import io.github.libfdx.imgui.FdxImGuiRenderers;
+import imgui.fdx.FdxImGuiRenderers;
 import imgui.example.renderer.FdxExampleCapture;
 import imgui.example.renderer.ImGuiExampleApplication;
 import imgui.example.renderer.ImGuiRenderer;

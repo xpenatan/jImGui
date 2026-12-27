@@ -16,8 +16,6 @@ dependencies {
     }
     else {
         compileOnly(project(":imgui:core"))
-        compileOnly(project(":extensions:ImGuiColorTextEdit:textedit-core"))
+        compileOnly(project(":extensions:ImGuiColorTextEdit:core"))
     }
-
-    implementation(libs.jParserLoaderCore)
 }

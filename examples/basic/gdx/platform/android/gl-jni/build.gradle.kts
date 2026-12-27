@@ -72,7 +72,7 @@ dependencies {
         implementation(libs.jImGuiImguiAndroid)
     }
     else {
-        implementation(project(":backends:gdx:gdx-gl-impl"))
+        implementation(project(":backends:gdx:gl"))
         implementation(project(":imgui:android:jni"))
     }
     implementation(libs.gdxBackendAndroid)

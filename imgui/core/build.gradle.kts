@@ -1,38 +1,21 @@
-plugins {
-    id("java-library")
-}
-
-val moduleName = "imgui-core"
-
-dependencies {
-    api(libs.jParserLoaderCore)
-    api(libs.jParserApiCore)
-    api(libs.jParserRuntimeCore)
-
-    testImplementation(libs.junit)
-}
-
-tasks.named("clean") {
-    doFirst {
-        val srcPath = "$projectDir/src/main/java"
-        project.delete(files(srcPath))
-    }
-}
+plugins { id("java-library") }
 
 java {
-    sourceCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-    targetCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-}
-
-java {
-    withJavadocJar()
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = sourceCompatibility
     withSourcesJar()
+    withJavadocJar()
 }
+
+sourceSets.main { java.srcDir("../base/src/main/java") }
+
+tasks.named("sourcesJar") { dependsOn(":imgui:builder:api_generate_sources") }
+tasks.named("javadoc") { dependsOn(":imgui:builder:api_generate_sources") }
 
 publishing {
     publications {
         create<MavenPublication>("maven") {
-            artifactId = moduleName
+            artifactId = "imgui-core"
             from(components["java"])
         }
     }

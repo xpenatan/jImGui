@@ -1,9 +1,7 @@
 package imgui.example.basic.renderer;
 
-import com.github.xpenatan.jParser.api.NativeObject;
-import com.github.xpenatan.jparser.runtime.helper.NativeInt;
-import com.github.xpenatan.jparser.runtime.helper.NativeTemp;
-import imgui.ImGui;
+import static imgui.ImGuiLoader.api;
+import static imgui.ImGuiLoader.imGui;
 import imgui.ImGuiPayload;
 import imgui.ImGuiString;
 
@@ -16,26 +14,23 @@ public class DragAndDropRenderer implements UIRenderer {
 
     @Override
     public void render() {
-        ImGui.InputText("##test", imString, imString.getSize());
+        imGui().InputText("##test", imString.bytes(), imString.getSize());
 
-        if(ImGui.BeginDragDropSource()) {
-            ImGui.SetDragDropPayload("DRAG_ENTITY_ID", NativeTemp.Int_1(3), Integer.BYTES);
-            ImGui.Text("Dragging: " + "entityName");
-            ImGui.EndDragDropSource();
+        if(imGui().BeginDragDropSource()) {
+            api().SetIntPayload("DRAG_ENTITY_ID", 3);
+            imGui().Text("Dragging: " + "entityName");
+            imGui().EndDragDropSource();
         }
 
-        ImGui.Text("Drag here");
-        if(ImGui.BeginDragDropTarget()) {
-            ImGuiPayload dragDropPayload = ImGui.AcceptDragDropPayload("DRAG_ENTITY_ID");
-            if(!dragDropPayload.native_isNULL()) {
+        imGui().Text("Drag here");
+        if(imGui().BeginDragDropTarget()) {
+            ImGuiPayload dragDropPayload = imGui().AcceptDragDropPayload("DRAG_ENTITY_ID");
+            if(dragDropPayload != null) {
                 System.out.println("dragDropPayload");
-                int dataSize = dragDropPayload.get_DataSize();
-                NativeObject data = dragDropPayload.get_Data();
-                NativeInt idlInt = NativeTemp.Int_1(data);
-                int data1 = idlInt.getValue();
+                int data1 = api().ReadIntPayload(dragDropPayload);
                 System.out.println("Value: " + data1);
             }
-            ImGui.EndDragDropTarget();
+            imGui().EndDragDropTarget();
         }
     }
 

@@ -2,8 +2,9 @@ package imgui.example.nodeeditor;
 
 import io.github.libfdx.backend.desktop.DesktopApplicationBackend;
 import io.github.libfdx.backend.desktop.DesktopApplicationConfig;
-import io.github.libfdx.backend.desktop.DesktopOpenGLProvider;
-import io.github.libfdx.imgui.FdxImGuiRenderers;
+import io.github.libfdx.backend.desktop.gl.DesktopOpenGLProvider;
+import imgui.example.renderer.FdxExampleCapture;
+import imgui.fdx.FdxImGuiRenderers;
 
 public class Main {
     public static void main(String[] args) {
@@ -13,6 +14,13 @@ public class Main {
                 .title("imgui-node-editor FDX GL Example")
                 .vSync(true)
                 .graphics(graphicsProvider);
-        new DesktopApplicationBackend().start(config, new ImGuiGame(FdxImGuiRenderers.auto(), graphicsProvider));
+        new DesktopApplicationBackend().start(config, new ImGuiGame(FdxImGuiRenderers.auto(), graphicsProvider) {
+            private final FdxExampleCapture capture = new FdxExampleCapture();
+
+            @Override
+            public void onFrameEnd() {
+                capture.onFrameEnd(fdx());
+            }
+        });
     }
 }

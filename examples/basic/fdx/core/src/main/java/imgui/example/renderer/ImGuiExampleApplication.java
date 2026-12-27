@@ -4,14 +4,15 @@ import imgui.ImGuiLoader;
 import io.github.libfdx.Fdx;
 import io.github.libfdx.application.ApplicationAdapter;
 import io.github.libfdx.core.FdxException;
-import io.github.libfdx.graphics.GraphicsAttachmentProvider;
-import io.github.libfdx.imgui.FdxImGuiRenderer;
+import io.github.libfdx.graphics.attachment.GraphicsAttachmentProvider;
+import imgui.fdx.FdxImGuiRenderer;
 
 public abstract class ImGuiExampleApplication extends ApplicationAdapter {
     private final FdxImGuiRenderer renderer;
     private final GraphicsAttachmentProvider viewportGraphicsProvider;
     private Fdx fdx;
     private ImGuiRenderer screen;
+    private volatile boolean bindingsReady;
 
     protected ImGuiExampleApplication(FdxImGuiRenderer renderer) {
         this(renderer, null);
@@ -36,11 +37,7 @@ public abstract class ImGuiExampleApplication extends ApplicationAdapter {
             if (!success) {
                 throw new FdxException("Could not load ImGui");
             }
-            loadExtensions(() -> {
-                ImGuiShared.initialize(new FdxImGuiExampleBackend(fdx, renderer, viewportGraphicsProvider));
-                screen = createScreen();
-                screen.show();
-            });
+            loadExtensions(() -> bindingsReady = true);
         });
     }
 
@@ -56,6 +53,11 @@ public abstract class ImGuiExampleApplication extends ApplicationAdapter {
 
     @Override
     public final void render() {
+        if (bindingsReady && screen == null) {
+            ImGuiShared.initialize(new FdxImGuiExampleBackend(fdx, renderer, viewportGraphicsProvider));
+            screen = createScreen();
+            screen.show();
+        }
         if (screen != null) {
             screen.render();
         }

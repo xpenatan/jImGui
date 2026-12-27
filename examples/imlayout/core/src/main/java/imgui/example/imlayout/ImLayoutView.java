@@ -28,10 +28,10 @@ public class ImLayoutView {
     }
 
     private void testContentSize() {
-//        ImLayout.BeginBoundingBox();
-//        ImGui.Button("Label");
-//        ImGui.Button("Label Test");
-//        ImRect boundingBox = ImLayout.EndBoundingBox();
-//        ImLayout.DrawBoundingBox(boundingBox.minX, boundingBox.minY, boundingBox.maxX, boundingBox.maxY, 255, 0, 0, 255);
+//        imLayout().BeginBoundingBox();
+//        imGui().Button("Label");
+//        imGui().Button("Label Test");
+//        ImRect boundingBox = imLayout().EndBoundingBox();
+//        imLayout().DrawBoundingBox(boundingBox.minX, boundingBox.minY, boundingBox.maxX, boundingBox.maxY, 255, 0, 0, 255);
     }
 }

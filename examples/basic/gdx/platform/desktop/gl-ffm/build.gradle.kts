@@ -12,13 +12,13 @@ java {
 dependencies {
     implementation(project(":examples:basic:core"))
     implementation(project(":examples:basic:gdx:core"))
-    implementation(project(":backends:gdx:gdx-gl-lwjgl3-impl"))
+    implementation(project(":backends:gdx:gl-lwjgl3"))
 
     if(rootProject.extra["examplesUseMavenArtifacts"] as Boolean) {
         implementation(libs.bundles.jImGuiFFMArtifacts)
     }
     else {
-        implementation(project(":imgui:desktop:ffm"))
+        implementation(project(":imgui:bindings:ffm"))
     }
 
     implementation(libs.gdxBackendLwjgl3)

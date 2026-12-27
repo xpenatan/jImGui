@@ -16,6 +16,6 @@ dependencies {
         compileOnlyApi(libs.jImGuiImlayoutCore)
     }
     else {
-        compileOnlyApi(project(":extensions:imlayout:imlayout-core"))
+        compileOnlyApi(project(":extensions:imlayout:core"))
     }
 }

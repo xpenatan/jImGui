@@ -20,11 +20,10 @@ dependencies {
         implementation(libs.jImGuiTextEditJniDesktop)
     }
     else {
-        implementation(project(":imgui:desktop:jni"))
-        implementation(project(":extensions:ImGuiColorTextEdit:textedit-jni"))
+        implementation(project(":imgui:bindings:jni"))
+        implementation(project(":extensions:ImGuiColorTextEdit:bindings:jni"))
     }
 
-    implementation(libs.libFdxImguiExt)
     implementation(libs.libFdxBackendDesktop)
     runtimeOnly(libs.libFdxFdxDesktop)
     runtimeOnly(libs.libFdxGlDesktop)

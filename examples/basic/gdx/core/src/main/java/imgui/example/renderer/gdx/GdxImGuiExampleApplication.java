@@ -1,11 +1,11 @@
 package imgui.example.renderer.gdx;
 
+import static imgui.ImGuiLoader.imGui;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.utils.GdxRuntimeException;
-import imgui.ImGui;
 import imgui.ImGuiLoader;
 import imgui.example.renderer.ImGuiRenderer;
 import imgui.example.renderer.ImGuiShared;
@@ -44,13 +44,13 @@ public abstract class GdxImGuiExampleApplication extends ApplicationAdapter {
             if (!success) {
                 throw new GdxRuntimeException("Could not load ImGui");
             }
-            loadExtensions(() -> {
-                ImGui.CreateContext();
+            loadExtensions(() -> Gdx.app.postRunnable(() -> {
+                imGui().CreateContext();
                 ImGuiGdxImpl renderer = rendererFactory.get();
                 ImGuiShared.initialize(new GdxImGuiExampleBackend(renderer, graphics));
                 Gdx.input.setInputProcessor(new ImGuiGdxInputMultiplexer());
                 screen = createScreen();
-            });
+            }));
         });
     }
 

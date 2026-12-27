@@ -1,8 +1,8 @@
 package imgui.example.imlayout;
 
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.example.renderer.ImGuiRenderer;
-import imgui.ImGui;
-import imgui.ImVec2;
 
 public class ImLayoutExample extends ImGuiRenderer {
     private boolean init = false;
@@ -21,14 +21,14 @@ public class ImLayoutExample extends ImGuiRenderer {
     public void renderImGui() {
         if(init == false) {
             init = true;
-            ImGui.SetNextWindowSize(new ImVec2(400, 400));
+            imGui().SetNextWindowSize(temp().ImVec2_1(400, 400));
         }
 
-        ImGui.Begin("ImLayout Example");
+        imGui().Begin("ImLayout Example");
         view.renderTabImGuiExtViews();
-        ImGui.End();
+        imGui().End();
 
-        ImGui.ShowDemoWindow();
+        imGui().ShowDemoWindow();
     }
 
     @Override

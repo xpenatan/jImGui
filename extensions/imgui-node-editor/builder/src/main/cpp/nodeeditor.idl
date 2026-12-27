@@ -1,0 +1,286 @@
+[NoDelete]
+interface ImVec2 {
+};
+
+[NoDelete]
+interface ImVec4 {
+};
+
+[NoDelete]
+interface ImDrawList {
+};
+
+// Mutable std::string borrowed for the duration of a native callback.
+[NoDelete]
+interface NativeString {
+    void assign([Const] DOMString value);
+    [Const] DOMString c_str();
+};
+
+
+interface NodeEditor {
+    void NodeEditor();
+
+    void SetCurrentEditor(any ctx);
+    any GetCurrentEditor();
+    any CreateEditor([Ref] optional LoadSaveSettingsListenerRegistration listener);
+    void DestroyEditor(any ctx);
+    [Const, Ref] Config GetConfig(optional any ctx);
+
+    [Ref] Style GetStyle();
+    [Const] DOMString GetStyleColorName(StyleColor colorIndex);
+
+    void PushStyleColor(StyleColor colorIndex, [Const, Ref] ImVec4 color);
+    void PopStyleColor(optional long count);
+
+    [BindTo="PushStyleVar"] void PushStyleVar__0(StyleVar varIndex, float value);
+    [BindTo="PushStyleVar"] void PushStyleVar__1(StyleVar varIndex, [Const, Ref] ImVec2 value);
+    [BindTo="PushStyleVar"] void PushStyleVar__2(StyleVar varIndex, [Const, Ref] ImVec4 value);
+    void PopStyleVar(optional long count);
+
+    void Begin([Const] DOMString id, [Const, Ref] optional ImVec2 size);
+    void End();
+
+    void BeginNode(long id);
+    void BeginPin(long id, PinKind kind);
+    void PinRect([Const, Ref] ImVec2 a, [Const, Ref] ImVec2 b);
+    void PinPivotRect([Const, Ref] ImVec2 a, [Const, Ref] ImVec2 b);
+    void PinPivotSize([Const, Ref] ImVec2 size);
+    void PinPivotScale([Const, Ref] ImVec2 scale);
+    void PinPivotAlignment([Const, Ref] ImVec2 alignment);
+    void EndPin();
+    void Group([Const, Ref] ImVec2 size);
+    void EndNode();
+
+    boolean BeginGroupHint(long nodeId);
+    [Value] NodeEditorVec2 GetGroupMin();
+    [Value] NodeEditorVec2 GetGroupMax();
+    EditorDrawList GetHintForegroundDrawList();
+    EditorDrawList GetHintBackgroundDrawList();
+    void EndGroupHint();
+
+    EditorDrawList GetNodeBackgroundDrawList(long nodeId);
+
+    boolean Link(long id, long startPinId, long endPinId, [Const, Ref] optional ImVec4 color, optional float thickness);
+
+    void Flow(long linkId, optional FlowDirection direction);
+
+    boolean BeginCreate([Const, Ref] optional ImVec4 color, optional float thickness);
+    boolean QueryNewLink(long long[] startId, long long[] endId);
+    boolean QueryNewLink(long long[] startId, long long[] endId, [Const, Ref] ImVec4 color, optional float thickness);
+    boolean QueryNewNode(long long[] pinId);
+    boolean QueryNewNode(long long[] pinId, [Const, Ref] ImVec4 color, optional float thickness);
+    boolean AcceptNewItem();
+    boolean AcceptNewItem([Const, Ref] ImVec4 color, optional float thickness);
+    void RejectNewItem();
+    void RejectNewItem([Const, Ref] ImVec4 color, optional float thickness);
+    void EndCreate();
+
+    boolean BeginDelete();
+    boolean QueryDeletedLink(long long[] linkId, optional long long[] startId, optional long long[] endId);
+    boolean QueryDeletedNode(long long[] nodeId);
+    boolean AcceptDeletedItem(optional boolean deleteDependencies);
+    void RejectDeletedItem();
+    void EndDelete();
+
+    void SetNodePosition(long nodeId, [Const, Ref] ImVec2 editorPosition);
+    void SetGroupSize(long nodeId, [Const, Ref] ImVec2 size);
+    [Value] NodeEditorVec2 GetNodePosition(long nodeId);
+    [Value] NodeEditorVec2 GetNodeSize(long nodeId);
+    void CenterNodeOnScreen(long nodeId);
+    void SetNodeZPosition(long nodeId, float z);
+    float GetNodeZPosition(long nodeId);
+
+    void RestoreNodeState(long nodeId);
+
+    void Suspend();
+    void Resume();
+    boolean IsSuspended();
+
+    boolean IsActive();
+
+    boolean HasSelectionChanged();
+    long  GetSelectedObjectCount();
+    long  GetSelectedNodes(long long[] nodes, long size);
+    long  GetSelectedLinks(long long[] links, long size);
+    boolean IsNodeSelected(long nodeId);
+    boolean IsLinkSelected(long linkId);
+    void ClearSelection();
+    void SelectNode(long nodeId, optional boolean append);
+    void SelectLink(long linkId, optional boolean append);
+    void DeselectNode(long nodeId);
+    void DeselectLink(long linkId);
+
+    boolean DeleteNode(long nodeId);
+    boolean DeleteLink(long linkId);
+
+    boolean HasAnyLinksNode(long nodeId);
+    boolean HasAnyLinksPin(long pinId);
+    long BreakLinksNode(long nodeId);
+    long BreakLinksPin(long pinId);
+
+    void NavigateToContent(optional float duration);
+    void NavigateToSelection(optional boolean zoomIn, optional float duration);
+
+    boolean ShowNodeContextMenu(long long[] nodeId);
+    boolean ShowPinContextMenu(long long[] pinId);
+    boolean ShowLinkContextMenu(long long[] linkId);
+    boolean ShowBackgroundContextMenu();
+
+    void EnableShortcuts(boolean enable);
+    boolean AreShortcutsEnabled();
+
+    boolean BeginShortcut();
+    boolean AcceptCut();
+    boolean AcceptCopy();
+    boolean AcceptPaste();
+    boolean AcceptDuplicate();
+    boolean AcceptCreateNode();
+    long  GetActionContextSize();
+    long  GetActionContextNodes(long long[] nodes, long size);
+    long  GetActionContextLinks(long long[] links, long size);
+    void EndShortcut();
+
+    float GetCurrentZoom();
+
+    long GetHoveredNode();
+    long GetHoveredPin();
+    long GetHoveredLink();
+    long GetDoubleClickedNode();
+    long GetDoubleClickedPin();
+    long GetDoubleClickedLink();
+    boolean IsBackgroundClicked();
+    boolean IsBackgroundDoubleClicked();
+    long GetBackgroundClickButtonIndex();
+    long GetBackgroundDoubleClickButtonIndex();
+
+    boolean GetLinkPins(long linkId, long long[] startPinId, long long[] endPinId);
+
+    boolean PinHadAnyLinks(long pinId);
+
+    [Value] NodeEditorVec2 GetScreenSize();
+    [Value] NodeEditorVec2 ScreenToCanvas([Const, Ref] ImVec2 pos);
+    [Value] NodeEditorVec2 CanvasToScreen([Const, Ref] ImVec2 pos);
+
+    long GetNodeCount();
+    long GetOrderedNodeIds(long long[] nodes, long size);
+};
+
+interface LoadSaveSettingsListener {
+};
+
+[JSImplementation="LoadSaveSettingsListener"]
+interface LoadSaveSettingsListenerImpl {
+    void LoadSaveSettingsListenerImpl();
+    void onLoad(NativeString data);
+    boolean onSave(NativeString data, SaveReasonFlags reason);
+};
+
+interface Style {
+    attribute float NodeRounding;
+};
+
+
+interface Config {
+    void Config();
+};
+
+enum SaveReasonFlags {
+// [-NAMESPACE]
+    "SaveReasonFlags::None",
+    "SaveReasonFlags::Navigation",
+    "SaveReasonFlags::Position",
+    "SaveReasonFlags::Size",
+    "SaveReasonFlags::Selection",
+    "SaveReasonFlags::AddNode",
+    "SaveReasonFlags::RemoveNode",
+    "SaveReasonFlags::User"
+};
+
+enum PinKind {
+// [-NAMESPACE]
+    "PinKind::Input",
+    "PinKind::Output"
+};
+
+enum FlowDirection {
+// [-NAMESPACE]
+    "FlowDirection::Forward",
+    "FlowDirection::Backward"
+};
+
+enum CanvasSizeMode {
+// [-NAMESPACE]
+    "CanvasSizeMode::FitVerticalView",
+    "CanvasSizeMode::FitHorizontalView",
+    "CanvasSizeMode::CenterOnly",
+};
+
+enum StyleColor {
+    "StyleColor_Bg",
+    "StyleColor_Grid",
+    "StyleColor_NodeBg",
+    "StyleColor_NodeBorder",
+    "StyleColor_HovNodeBorder",
+    "StyleColor_SelNodeBorder",
+    "StyleColor_NodeSelRect",
+    "StyleColor_NodeSelRectBorder",
+    "StyleColor_HovLinkBorder",
+    "StyleColor_SelLinkBorder",
+    "StyleColor_HighlightLinkBorder",
+    "StyleColor_LinkSelRect",
+    "StyleColor_LinkSelRectBorder",
+    "StyleColor_PinRect",
+    "StyleColor_PinRectBorder",
+    "StyleColor_Flow",
+    "StyleColor_FlowMarker",
+    "StyleColor_GroupBg",
+    "StyleColor_GroupBorder",
+    "StyleColor_Count"
+};
+
+enum StyleVar {
+    "StyleVar_NodePadding",
+    "StyleVar_NodeRounding",
+    "StyleVar_NodeBorderWidth",
+    "StyleVar_HoveredNodeBorderWidth",
+    "StyleVar_SelectedNodeBorderWidth",
+    "StyleVar_PinRounding",
+    "StyleVar_PinBorderWidth",
+    "StyleVar_LinkStrength",
+    "StyleVar_SourceDirection",
+    "StyleVar_TargetDirection",
+    "StyleVar_ScrollDuration",
+    "StyleVar_FlowMarkerDistance",
+    "StyleVar_FlowSpeed",
+    "StyleVar_FlowDuration",
+    "StyleVar_PivotAlignment",
+    "StyleVar_PivotSize",
+    "StyleVar_PivotScale",
+    "StyleVar_PinCorners",
+    "StyleVar_PinRadius",
+    "StyleVar_PinArrowSize",
+    "StyleVar_PinArrowWidth",
+    "StyleVar_GroupRounding",
+    "StyleVar_GroupBorderWidth",
+    "StyleVar_HighlightConnectedLinks",
+    "StyleVar_SnapLinkToPinDir",
+    "StyleVar_HoveredNodeBorderOffset",
+    "StyleVar_SelectedNodeBorderOffset",
+    "StyleVar_Count"
+};
+interface LoadSaveSettingsListenerRegistration {
+    void LoadSaveSettingsListenerRegistration();
+    void setCallback(LoadSaveSettingsListener listener);
+};
+
+interface NodeEditorVec2 {
+    void NodeEditorVec2();
+    attribute float x;
+    attribute float y;
+};
+
+[NoDelete]
+interface EditorDrawList {
+    readonly attribute long Flags;
+};

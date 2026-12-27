@@ -1,149 +1,74 @@
-import com.github.xpenatan.jParser.idl.IDLClassOrEnum
-import com.github.xpenatan.jParser.idl.IDLRenaming
-import com.github.xpenatan.jParser.gradle.JParserTargets
-import java.io.File
-
 plugins {
-    id("java-library")
     alias(libs.plugins.jParserPlugin)
 }
 
-val downloadBuildDir = file("../download/build")
-val imguiSourceRoot = File(downloadBuildDir, "imgui-source")
-val imguiSourcePath = imguiSourceRoot.invariantSeparatorsPath
-val imguiSourcePattern = "$imguiSourcePath/*.cpp"
-val imguiSourceExcludes = listOf(
-    "$imguiSourcePath/backends/*.cpp",
-    "$imguiSourcePath/examples/**/*.cpp",
-    "$imguiSourcePath/misc/**/*.cpp"
-)
-val imguiCustomSourceDir = file("src/main/cpp/custom")
-val imguiCustomHeader = file("src/main/cpp/custom/ImGuiCustom.h")
-val isWindowsHost = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
-val imguiNativeUserConfigFlag = if(isWindowsHost) {
-    "-DIMGUI_USER_CONFIG=\"\\\"ImGuiCustomConfig.h\\\"\""
-}
-else {
-    "-DIMGUI_USER_CONFIG=\"ImGuiCustomConfig.h\""
-}
-val imguiMsvcUserConfigFlag = "/DIMGUI_USER_CONFIG=\"\\\"ImGuiCustomConfig.h\\\"\""
-val desktopTargets = listOf(
-    JParserTargets.WINDOWS64_JNI,
-    JParserTargets.LINUX64_JNI,
-    JParserTargets.MAC64_JNI,
-    JParserTargets.MAC_ARM_JNI,
-    JParserTargets.WINDOWS64_FFM,
-    JParserTargets.LINUX64_FFM,
-    JParserTargets.MAC64_FFM,
-    JParserTargets.MAC_ARM_FFM,
-    JParserTargets.WINDOWS64_TEAVM_C,
-    JParserTargets.LINUX64_TEAVM_C,
-    JParserTargets.MAC64_TEAVM_C,
-    JParserTargets.MAC_ARM_TEAVM_C
-)
-val enableNativeTestHooks = gradle.startParameter.taskNames.any {
-    it == "test" || it.endsWith(":imgui:shared:jni:test")
-}
-
-java {
-    sourceCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-    targetCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-}
+version = project(":imgui:core").version
 
 jParser {
-    libName.set("imgui")
-    modulePrefix.set("")
-    modulePath(file(".."))
-    moduleBuildSuffix.set("builder")
-    moduleBaseSuffix.set("base")
-    moduleCoreSuffix.set("core")
-    moduleJNISuffix.set("shared/jni")
-    moduleFFMSuffix.set("desktop/ffm")
-    moduleWebSuffix.set("web/wasm")
-    moduleCSuffix.set("shared/c")
-    packageName.set("imgui")
-    cppSourcePath(imguiSourceRoot)
-    jniCppStandard.set("c++17")
-    ffmCppStandard.set("c++17")
-    webCppStandard.set("c++17")
-    teaVMCCppStandard.set("c++17")
-    webSideModule.set(1)
-    webForcedInclude(imguiCustomHeader)
-    ffmLogMethod.set(true)
-
-    native {
-        dependsOn(":imgui:download:imgui_download_source")
-        headerDir(imguiSourceRoot)
-        headerDir(imguiCustomSourceDir)
-        cppInclude(imguiSourcePattern)
-        imguiSourceExcludes.forEach(::cppExclude)
-        includeDefaultSources.set(false)
-        includeCustomSources.set(false)
-
-        desktopTargets.forEach { targetName ->
-            target(targetName) {
-                val windows = name.startsWith("windows64")
-                compileFlag(if(windows) imguiMsvcUserConfigFlag else imguiNativeUserConfigFlag)
-                if(windows) {
-                    compileFlag("/DIMGUI_EXPORTS")
-                    includeCustomSources.set(true)
-                }
-                else if(name.startsWith("linux64")) {
-                    linkerFlag("-Wl,-soname,libimgui64.so")
-                }
-                if(enableNativeTestHooks && name.endsWith("_jni")) {
-                    compileFlag(if(windows) "/DJIMGUI_ENABLE_TEST_HOOKS" else "-DJIMGUI_ENABLE_TEST_HOOKS")
-                }
-            }
+    shared {
+        libName.set("imgui")
+        idlRenaming { it }
+        packageName.set("imgui")
+        facadeName.set("ImGuiApi")
+        mavenGroup.set(libs.versions.jImGuiGroup)
+        apiArtifact.set("imgui-core")
+        idlFile.set(file("src/main/cpp/imgui.idl"))
+        nativeHeader.set("ImGuiBindings.h")
+        cppSourcePath("src/main/cpp/custom")
+        baseSourceDir.set(file("../base/src/bindings/java"))
+        webMain.set(true)
+        cmake("-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_POSITION_INDEPENDENT_CODE=ON")
+        cmake("-DJIMGUI_ROOT=${rootDir.invariantSeparatorsPath}")
+        android {
+            architectures("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+            androidNdkToolchain()
+            cmake("-G", "Ninja", "-DANDROID_ABI=@ARCH@", "-DANDROID_PLATFORM=android-29")
         }
-
-        target(JParserTargets.WEB_WASM) {
-            compileFlag(imguiNativeUserConfigFlag)
-            compileFlag("-DIMGUI_DISABLE_FILE_FUNCTIONS")
-            compileFlag("-DIMGUI_DEFINE_MATH_OPERATORS")
-            linkerFlag("-lc++abi")
-            linkerFlag("-lc++")
-            linkerFlag("-lc")
-        }
-
-        target(JParserTargets.ANDROID_JNI) {
-            compileFlag("-fPIC")
-            compileFlag("-Wno-error=format-security")
-            compileFlag("-DIMGUI_DISABLE_FILE_FUNCTIONS")
-            compileFlag("-DIMGUI_DEFINE_MATH_OPERATORS")
-            linkerFlag("-Wl,-z,max-page-size=16384")
-        }
-
-        target(JParserTargets.ANDROID_TEAVM_C) {
-            compileFlag("-fPIC")
-            compileFlag("-Wno-error=format-security")
-            compileFlag("-DIMGUI_DISABLE_FILE_FUNCTIONS")
-            compileFlag("-DIMGUI_DEFINE_MATH_OPERATORS")
-            linkerFlag("-Wl,-z,max-page-size=16384")
+        web {
+            emscriptenToolchain()
+            cmake("-G", "Ninja")
         }
     }
 
-    idlRenaming(object : IDLRenaming {
-        override fun obtainNewPackage(idlClassOrEnum: IDLClassOrEnum, classPackage: String): String {
-            if(idlClassOrEnum.isEnum) {
-                return "enums"
-            }
-            return classPackage
-        }
+    jni("release") {
+        primaryArtifact()
+        cmake("-DBUILD_SHARED_LIBS=ON")
+        windows {}
+        linux {}
+        macos {}
+        android {}
+    }
 
-        override fun getIDLEnumName(enumName: String): String {
-            var newName: String? = null
-            if(enumName.contains("_")) {
-                val values = enumName.split("_", limit = 2)
-                newName = values[1]
-                if(newName in setOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10")) {
-                    newName = "Num_$newName"
-                }
-                if(enumName.startsWith("ImGuiMod")) {
-                    newName = null
-                }
-            }
-            return newName ?: enumName
+    ffm("release") {
+        primaryArtifact()
+        cmake("-DBUILD_SHARED_LIBS=ON")
+        windows {}
+        linux {}
+        macos {}
+    }
+
+    web("release") {
+        primaryArtifact()
+        cppFlags("-fexceptions")
+        linkerFlags("-fexceptions", "--no-entry")
+        linkerFlags("-sMODULARIZE=1", "-sEXPORT_NAME=jp_imgui", "-sMAIN_MODULE=1")
+        linkerFlags("-sALLOW_MEMORY_GROWTH=1", "-sALLOW_TABLE_GROWTH=1")
+        linkerFlags("-sEXPORTED_RUNTIME_METHODS=HEAP8,UTF8ToString,addFunction,removeFunction,loadDynamicLibrary")
+    }
+}
+
+// The Android module packages the four jParser installations in one AAR.
+tasks.matching { it.name == "jni_android_release" }.configureEach {
+    val installed = layout.buildDirectory.dir("jParser")
+    val jniLibs = layout.buildDirectory.dir("staged/android")
+    doLast {
+        fun stage(abi: String) {
+            installed.get().file("android-$abi-jni-shared/lib/libimgui.so").asFile
+                .copyTo(jniLibs.get().file("$abi/libimgui.so").asFile, overwrite = true)
         }
-    })
+        stage("arm64-v8a")
+        stage("armeabi-v7a")
+        stage("x86")
+        stage("x86_64")
+    }
 }

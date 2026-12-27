@@ -2,15 +2,17 @@
 
 #include "imgui.h"
 #include "imgui_internal.h"
-#include "RuntimeHelper.h"
+#include <string>
+using NativeString = std::string;
 
 #if defined(_MSC_VER) && _MSC_VER <= 1500 // MSVC 2008 or earlier
 #include <stddef.h>     // intptr_t
 #else
 #include <stdint.h>     // intptr_t
 #endif
-#include <string>
 #include <cstdint>
+#include <cstring>
+#include <unordered_map>
 #include <iostream>
 #include <vector>
 
@@ -222,24 +224,29 @@ public:
 
 class ImGuiIOStringFields {
 private:
+    struct Strings {
+        std::string IniFilename, LogFilename, BackendPlatformName, BackendRendererName;
+    };
+    inline static std::unordered_map<ImGuiIO*, Strings> strings;
     static const char* EmptyIfNull(const char* value) { return value != nullptr ? value : ""; }
 
 public:
-    static void SetIniFilename(ImGuiIO* io, const char* value) { if (io != nullptr) io->IniFilename = value; }
+    static void Release(ImGuiIO* io) { strings.erase(io); }
+    static void SetIniFilename(ImGuiIO* io, const char* value) { if (io) io->IniFilename = strings[io].IniFilename.assign(EmptyIfNull(value)).c_str(); }
     static void ClearIniFilename(ImGuiIO* io) { if (io != nullptr) io->IniFilename = nullptr; }
     static const char* GetIniFilename(ImGuiIO* io) { return EmptyIfNull(io != nullptr ? io->IniFilename : nullptr); }
     static bool HasIniFilename(ImGuiIO* io) { return io != nullptr && io->IniFilename != nullptr; }
 
-    static void SetLogFilename(ImGuiIO* io, const char* value) { if (io != nullptr) io->LogFilename = value; }
+    static void SetLogFilename(ImGuiIO* io, const char* value) { if (io) io->LogFilename = strings[io].LogFilename.assign(EmptyIfNull(value)).c_str(); }
     static void ClearLogFilename(ImGuiIO* io) { if (io != nullptr) io->LogFilename = nullptr; }
     static const char* GetLogFilename(ImGuiIO* io) { return EmptyIfNull(io != nullptr ? io->LogFilename : nullptr); }
     static bool HasLogFilename(ImGuiIO* io) { return io != nullptr && io->LogFilename != nullptr; }
 
-    static void SetBackendPlatformName(ImGuiIO* io, const char* value) { if (io != nullptr) io->BackendPlatformName = value; }
+    static void SetBackendPlatformName(ImGuiIO* io, const char* value) { if (io) io->BackendPlatformName = strings[io].BackendPlatformName.assign(EmptyIfNull(value)).c_str(); }
     static void ClearBackendPlatformName(ImGuiIO* io) { if (io != nullptr) io->BackendPlatformName = nullptr; }
     static const char* GetBackendPlatformName(ImGuiIO* io) { return EmptyIfNull(io != nullptr ? io->BackendPlatformName : nullptr); }
 
-    static void SetBackendRendererName(ImGuiIO* io, const char* value) { if (io != nullptr) io->BackendRendererName = value; }
+    static void SetBackendRendererName(ImGuiIO* io, const char* value) { if (io) io->BackendRendererName = strings[io].BackendRendererName.assign(EmptyIfNull(value)).c_str(); }
     static void ClearBackendRendererName(ImGuiIO* io) { if (io != nullptr) io->BackendRendererName = nullptr; }
     static const char* GetBackendRendererName(ImGuiIO* io) { return EmptyIfNull(io != nullptr ? io->BackendRendererName : nullptr); }
 };
@@ -842,7 +849,13 @@ public:
         }
         return ctx;
     }
-    static void          DestroyContext(ImGuiContext* ctx = NULL) { im::DestroyContext(ctx); }
+    static void          DestroyContext(ImGuiContext* ctx = NULL) {
+        if (!ctx) ctx = im::GetCurrentContext();
+        if (!ctx) return;
+        ImGuiIO* io = &ctx->IO;
+        im::DestroyContext(ctx);
+        ImGuiIOStringFields::Release(io);
+    }
     static ImGuiContext* GetCurrentContext() { return im::GetCurrentContext(); }
     static void          SetCurrentContext(ImGuiContext* ctx) { im::SetCurrentContext(ctx); }
 
@@ -909,6 +922,7 @@ public:
     static void          SetWindowSize(const ImVec2& size, ImGuiCond cond = 0) { im::SetWindowSize(size, cond); }
     static void          SetWindowCollapsed(bool collapsed, ImGuiCond cond = 0) { im::SetWindowCollapsed(collapsed, cond); }
     static void          SetWindowFocus() { im::SetWindowFocus(); }
+    static void          ClearWindowFocus() { im::SetWindowFocus(nullptr); }
     static void          SetWindowPos(const char* name, const ImVec2& pos, ImGuiCond cond = 0) { im::SetWindowPos(name, pos, cond); }
     static void          SetWindowSize(const char* name, const ImVec2& size, ImGuiCond cond = 0) { im::SetWindowSize(name, size, cond); }
     // TODO adding _1 fix overloaded functions have similar conversions
@@ -1075,12 +1089,12 @@ public:
     static bool          VSliderScalar(const char* label, const ImVec2& size, ImGuiDataType data_type, void* p_data, const void* p_min, const void* p_max, const char* format = NULL, ImGuiSliderFlags flags = 0) { return im::VSliderScalar(label, size, data_type, p_data, p_min, p_max, format, flags); }
 
     // Widgets: Input with Keyboard
-    static bool          InputText(const char* label, char* buf, size_t buf_size, ImGuiInputTextFlags flags = 0, ImGuiInputTextCallback callback = NULL, void* user_data = NULL) { return im::InputText(label, buf, buf_size, flags, callback, user_data); }
-    static bool          InputText(const char* label, char* buf, size_t buf_size, ImGuiInputTextFlags flags, ImGuiInputTextCallbackFunction* callback) { return im::InputText(label, buf, buf_size, flags, callback != nullptr ? ImGuiInputTextCallbackFunction::Dispatch : nullptr, callback); }
-    static bool          InputTextMultiline(const char* label, char* buf, size_t buf_size, const ImVec2& size = ImVec2(0, 0), ImGuiInputTextFlags flags = 0, ImGuiInputTextCallback callback = NULL, void* user_data = NULL) { return im::InputTextMultiline(label, buf, buf_size, size, flags, callback, user_data); }
-    static bool          InputTextMultiline(const char* label, char* buf, size_t buf_size, const ImVec2& size, ImGuiInputTextFlags flags, ImGuiInputTextCallbackFunction* callback) { return im::InputTextMultiline(label, buf, buf_size, size, flags, callback != nullptr ? ImGuiInputTextCallbackFunction::Dispatch : nullptr, callback); }
-    static bool          InputTextWithHint(const char* label, const char* hint, char* buf, size_t buf_size, ImGuiInputTextFlags flags = 0, ImGuiInputTextCallback callback = NULL, void* user_data = NULL) { return im::InputTextWithHint(label, hint, buf, buf_size, flags, callback, user_data); }
-    static bool          InputTextWithHint(const char* label, const char* hint, char* buf, size_t buf_size, ImGuiInputTextFlags flags, ImGuiInputTextCallbackFunction* callback) { return im::InputTextWithHint(label, hint, buf, buf_size, flags, callback != nullptr ? ImGuiInputTextCallbackFunction::Dispatch : nullptr, callback); }
+    static bool          InputText(const char* label, int8_t* buf, size_t buf_size, ImGuiInputTextFlags flags = 0, ImGuiInputTextCallback callback = NULL, void* user_data = NULL) { return im::InputText(label, reinterpret_cast<char*>(buf), buf_size, flags, callback, user_data); }
+    static bool          InputText(const char* label, int8_t* buf, size_t buf_size, ImGuiInputTextFlags flags, ImGuiInputTextCallbackFunction* callback) { return im::InputText(label, reinterpret_cast<char*>(buf), buf_size, flags, callback != nullptr ? ImGuiInputTextCallbackFunction::Dispatch : nullptr, callback); }
+    static bool          InputTextMultiline(const char* label, int8_t* buf, size_t buf_size, const ImVec2& size = ImVec2(0, 0), ImGuiInputTextFlags flags = 0, ImGuiInputTextCallback callback = NULL, void* user_data = NULL) { return im::InputTextMultiline(label, reinterpret_cast<char*>(buf), buf_size, size, flags, callback, user_data); }
+    static bool          InputTextMultiline(const char* label, int8_t* buf, size_t buf_size, const ImVec2& size, ImGuiInputTextFlags flags, ImGuiInputTextCallbackFunction* callback) { return im::InputTextMultiline(label, reinterpret_cast<char*>(buf), buf_size, size, flags, callback != nullptr ? ImGuiInputTextCallbackFunction::Dispatch : nullptr, callback); }
+    static bool          InputTextWithHint(const char* label, const char* hint, int8_t* buf, size_t buf_size, ImGuiInputTextFlags flags = 0, ImGuiInputTextCallback callback = NULL, void* user_data = NULL) { return im::InputTextWithHint(label, hint, reinterpret_cast<char*>(buf), buf_size, flags, callback, user_data); }
+    static bool          InputTextWithHint(const char* label, const char* hint, int8_t* buf, size_t buf_size, ImGuiInputTextFlags flags, ImGuiInputTextCallbackFunction* callback) { return im::InputTextWithHint(label, hint, reinterpret_cast<char*>(buf), buf_size, flags, callback != nullptr ? ImGuiInputTextCallbackFunction::Dispatch : nullptr, callback); }
     static bool          InputFloat(const char* label, float* v, float step = 0.0f, float step_fast = 0.0f, const char* format = "%.3f", ImGuiInputTextFlags flags = 0) { return im::InputFloat(label, v, step, step_fast, format, flags); }
     static bool          InputFloat2(const char* label, float v[2], const char* format = "%.3f", ImGuiInputTextFlags flags = 0) { return im::InputFloat2(label, v, format, flags); }
     static bool          InputFloat3(const char* label, float v[3], const char* format = "%.3f", ImGuiInputTextFlags flags = 0) { return im::InputFloat3(label, v, format, flags); }
@@ -1379,7 +1393,7 @@ public:
                 reinterpret_cast<ImGuiMemFreeFunc>(static_cast<uintptr_t>(free_func)),
                 reinterpret_cast<void*>(static_cast<uintptr_t>(user_data)));
     }
-    static void          GetAllocatorFunctions(long long* p_alloc_func, long long* p_free_func, long long* p_user_data) {
+    static void          GetAllocatorFunctions(int64_t* p_alloc_func, int64_t* p_free_func, int64_t* p_user_data) {
         ImGuiMemAllocFunc alloc_func = nullptr;
         ImGuiMemFreeFunc free_func = nullptr;
         void* user_data = nullptr;
@@ -1446,6 +1460,22 @@ class ImGuiDrawCallbacks
         }
 
     public:
+        static void CopyBytes(void* source, uint8_t* destination, int count) {
+            if (count > 0 && source && destination)
+                std::memcpy(destination, source, static_cast<size_t>(count));
+        }
+
+        static bool SetIntPayload(const char* type, int value) {
+            return ImGui::SetDragDropPayload(type, &value, sizeof(value));
+        }
+
+        static int ReadIntPayload(const ImGuiPayload* payload) {
+            int value = 0;
+            if (payload && payload->Data && payload->DataSize == sizeof(value))
+                std::memcpy(&value, payload->Data, sizeof(value));
+            return value;
+        }
+
         static void InstallStandardCallbacks(ImGuiPlatformIO* platform_io) {
             if (platform_io == nullptr)
                 return;
@@ -1502,40 +1532,6 @@ class ImGuiDrawCallbacks
         }
 };
 
-#if defined(JIMGUI_ENABLE_TEST_HOOKS) && defined(_JAVASOFT_JNI_H_)
-namespace {
-    static int ImGuiDrawCallbackTestCount = 0;
-
-    static void ImGuiDrawCallbackTestProbe(const ImDrawList*, const ImDrawCmd*) {
-        ++ImGuiDrawCallbackTestCount;
-    }
-}
-
-extern "C" JNIEXPORT jstring JNICALL Java_imgui_ImGuiBindingVersionTest_getNativeVersionString(
-        JNIEnv* env, jclass) {
-    return env->NewStringUTF(ImGui::GetVersion());
-}
-
-extern "C" JNIEXPORT jboolean JNICALL Java_imgui_DrawCallbackIntegrationTest_addNativeUserCallback(
-        JNIEnv*, jclass, jlong draw_list_addr) {
-    ImDrawList* draw_list = reinterpret_cast<ImDrawList*>(draw_list_addr);
-    if (draw_list == nullptr)
-        return JNI_FALSE;
-    draw_list->AddCallback(ImGuiDrawCallbackTestProbe);
-    return JNI_TRUE;
-}
-
-extern "C" JNIEXPORT void JNICALL Java_imgui_DrawCallbackIntegrationTest_resetNativeUserCallbackCount(
-        JNIEnv*, jclass) {
-    ImGuiDrawCallbackTestCount = 0;
-}
-
-extern "C" JNIEXPORT jint JNICALL Java_imgui_DrawCallbackIntegrationTest_getNativeUserCallbackCount(
-        JNIEnv*, jclass) {
-    return ImGuiDrawCallbackTestCount;
-}
-#endif
-
 class ClipboardTextFunction
 {
     public:
@@ -1545,6 +1541,12 @@ class ClipboardTextFunction
 
         virtual void onGetClipboardText(std::string* strOut) = 0;
         virtual void onSetClipboardText(std::string* text) = 0;
+
+        static void clearClipboardTextFunction(ImGuiPlatformIO* platform_io) {
+            platform_io->Platform_ClipboardUserData = nullptr;
+            platform_io->Platform_GetClipboardTextFn = nullptr;
+            platform_io->Platform_SetClipboardTextFn = nullptr;
+        }
 
         static void setClipboardTextFunction(ImGuiPlatformIO* platform_io, ClipboardTextFunction * clipboardFunction) {
             auto pointer = reinterpret_cast<std::uintptr_t>(clipboardFunction);
@@ -1721,7 +1723,7 @@ class ImGuiViewportPlatformCallbacks
         virtual float onGetWindowWorkAreaInsetY(ImGuiViewport* viewport) = 0;
         virtual float onGetWindowWorkAreaInsetZ(ImGuiViewport* viewport) = 0;
         virtual float onGetWindowWorkAreaInsetW(ImGuiViewport* viewport) = 0;
-        virtual int onCreateVkSurface(ImGuiViewport* viewport, unsigned long long vk_instance, void* vk_allocators, void* out_vk_surface) = 0;
+        virtual int onCreateVkSurface(ImGuiViewport* viewport, uint64_t vk_instance, void* vk_allocators, void* out_vk_surface) = 0;
         virtual void onRendererCreateWindow(ImGuiViewport* viewport) = 0;
         virtual void onRendererDestroyWindow(ImGuiViewport* viewport) = 0;
         virtual void onRendererSetWindowSize(ImGuiViewport* viewport, float width, float height) = 0;
@@ -2231,29 +2233,18 @@ class ImTemp {
 };
 
 
-//class ImHelper {
-//    public:
-//        static void setClipboardTextFunction(ImGuiPlatformIO* platform_io, ClipboardTextFunction * clipboardFunction) {
-//            auto pointer = reinterpret_cast<std::uintptr_t>(clipboardFunction);
-//            platform_io->Platform_ClipboardUserData = (void*)pointer;
-//            platform_io->Platform_SetClipboardTextFn = [](ImGuiContext* context, const char* text) {
-//                void* user_data = context->PlatformIO.Platform_ClipboardUserData;
-//                auto addr = reinterpret_cast<std::uintptr_t>(user_data);
-//                ClipboardTextFunction* clipboardFunction = reinterpret_cast<ClipboardTextFunction*>(addr);
-//                std::string& str = clipboardFunction->text;
-//                str = text;
-//                clipboardFunction->onSetClipboardText(&str);
-//
-//            };
-//            platform_io->Platform_GetClipboardTextFn = [](ImGuiContext* context) {
-//                void* user_data = context->PlatformIO.Platform_ClipboardUserData;
-//                auto addr = reinterpret_cast<std::uintptr_t>(user_data);
-//                ClipboardTextFunction* clipboardFunction = reinterpret_cast<ClipboardTextFunction*>(addr);
-//                std::string& str = clipboardFunction->text;
-//                str.clear();
-//                clipboardFunction->onGetClipboardText(&str);
-//                return str.c_str();
-//            };
-//        }
-//
-//};
+// jParser callback registrations own the bridge for as long as the native API retains it.
+template<class Listener>
+struct ImGuiRegistration {
+    Listener* callback = nullptr;
+    void setCallback(Listener* listener) { callback = listener; }
+    operator Listener*() const { return callback; }
+};
+using ClipboardTextFunctionRegistration = ImGuiRegistration<ClipboardTextFunction>;
+using ImGuiPlatformOpenInShellCallbackRegistration = ImGuiRegistration<ImGuiPlatformOpenInShellCallback>;
+using ImGuiPlatformImeCallbackRegistration = ImGuiRegistration<ImGuiPlatformImeCallback>;
+using ImGuiSizeCallbackFunctionRegistration = ImGuiRegistration<ImGuiSizeCallbackFunction>;
+using ImDrawCallbackFunctionRegistration = ImGuiRegistration<ImDrawCallbackFunction>;
+using ImGuiSelectionBasicStorageAdapterRegistration = ImGuiRegistration<ImGuiSelectionBasicStorageAdapter>;
+using ImGuiSelectionExternalStorageAdapterRegistration = ImGuiRegistration<ImGuiSelectionExternalStorageAdapter>;
+using ImGuiViewportPlatformCallbacksRegistration = ImGuiRegistration<ImGuiViewportPlatformCallbacks>;

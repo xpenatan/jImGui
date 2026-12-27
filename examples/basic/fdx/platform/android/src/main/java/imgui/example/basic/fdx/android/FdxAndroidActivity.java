@@ -8,9 +8,9 @@ import io.github.libfdx.backend.android.AndroidApplicationActivity;
 import io.github.libfdx.backend.android.AndroidApplicationConfig;
 import io.github.libfdx.backend.android.AndroidGlesProvider;
 import io.github.libfdx.backend.android.AndroidVulkanProvider;
-import io.github.libfdx.graphics.GraphicsAttachmentProvider;
+import io.github.libfdx.graphics.attachment.GraphicsAttachmentProvider;
 import io.github.libfdx.graphics.wgpu.WGPUProvider;
-import io.github.libfdx.imgui.FdxImGuiRenderers;
+import imgui.fdx.FdxImGuiRenderers;
 
 import java.io.File;
 

@@ -1,8 +1,9 @@
 package imgui.example.imlayout.views;
 
-import imgui.ImGui;
+import static imgui.extension.imlayout.ImLayoutLoader.imLayout;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.ImRect;
-import imgui.ImTemp;
 import imgui.ImVec2;
 import imgui.enums.ImGuiButtonFlags;
 import imgui.enums.ImGuiButtonFlagsPrivate_;
@@ -10,7 +11,6 @@ import imgui.enums.ImGuiTableColumnFlags;
 import imgui.enums.ImGuiTableFlags;
 import imgui.example.renderer.ImGuiShared;
 import imgui.extension.imlayout.ImGuiLayout;
-import imgui.extension.imlayout.ImLayout;
 import imgui.extension.imlayout.ImOrientation;
 
 public class LayoutTestView {
@@ -18,62 +18,64 @@ public class LayoutTestView {
     boolean selected;
 
     public void render() {
-        float mouseX = ImGui.GetMousePos().get_x();
-        float mouseY = ImGui.GetMousePos().get_y();
+        ImVec2 mouse = imGui().GetMousePos();
+        float mouseX = mouse.getX();
+        float mouseY = mouse.getY();
+        mouse.dispose();
 
-        ImLayout.BeginLayout("Stuff", ImLayout.WRAP_PARENT, ImLayout.WRAP_PARENT);
-        ImLayout.ShowLayoutDebug();
-        ImGuiLayout curLayout = ImLayout.GetCurrentLayout();
-        ImVec2 position = curLayout.get_position();
-        ImVec2 size = curLayout.get_size();
-        float posX = position.get_x();
-        float posY = position.get_y();
-        float sizeX = size.get_x();
-        float sizeY = size.get_y();
+        imLayout().BeginLayout("Stuff", imLayout().getWRAP_PARENT(), imLayout().getWRAP_PARENT());
+        imLayout().ShowLayoutDebug();
+        ImGuiLayout curLayout = imLayout().GetCurrentLayout();
+        var position = curLayout.getPosition();
+        var size = curLayout.getSize();
+        float posX = position.getX();
+        float posY = position.getY();
+        float sizeX = size.getX();
+        float sizeY = size.getY();
         float posSizeX = posX + sizeX;
         float posSizeY = posY + sizeY;
 
-        ImGui.Text("MouseX: " + mouseX);
-        ImGui.SameLine();
-        ImGui.Text("MouseY: " + mouseY);
-        ImGui.Text("posX: " + posX);
-        ImGui.Text("posY: " + posY);
-        ImGui.Text("posSizeX: " + posSizeX);
-        ImGui.Text("posSizeY: " + posSizeY);
+        imGui().Text("MouseX: " + mouseX);
+        imGui().SameLine();
+        imGui().Text("MouseY: " + mouseY);
+        imGui().Text("posX: " + posX);
+        imGui().Text("posY: " + posY);
+        imGui().Text("posSizeX: " + posSizeX);
+        imGui().Text("posSizeY: " + posSizeY);
 
-        ImLayout.EndLayout();
+        imLayout().EndLayout();
 
         ImGuiTableFlags flags = ImGuiTableFlags.Resizable.or(ImGuiTableFlags.ScrollY);
-        if(ImGui.BeginTable("ContentBrowser", 2, flags)) {
+        if(imGui().BeginTable("ContentBrowser", 2, flags)) {
 
-            ImGui.TableSetupColumn("C0", ImGuiTableColumnFlags.WidthStretch, 0.2f);
-            ImGui.TableSetupColumn("C1", ImGuiTableColumnFlags.WidthStretch, 0.8f);
+            imGui().TableSetupColumn("C0", ImGuiTableColumnFlags.WidthStretch, 0.2f);
+            imGui().TableSetupColumn("C1", ImGuiTableColumnFlags.WidthStretch, 0.8f);
 
-            ImGui.TableNextRow();
-            ImGui.TableSetColumnIndex(0);
+            imGui().TableNextRow();
+            imGui().TableSetColumnIndex(0);
             {
                 renderTree();
             }
-            ImGui.TableSetColumnIndex(1);
+            imGui().TableSetColumnIndex(1);
             {
                 renderCustomButtonBehavior();
             }
-            ImGui.EndTable();
+            imGui().EndTable();
         }
     }
 
     private void renderCustomButtonBehavior() {
-        ImLayout.BeginLayout("TestID", ImLayout.WRAP_PARENT, ImLayout.WRAP_PARENT);
-        ImGui.Text("Click");
-        ImGui.Text("Meeeeee!!!");
-        ImLayout.EndLayout();
+        imLayout().BeginLayout("TestID", imLayout().getWRAP_PARENT(), imLayout().getWRAP_PARENT());
+        imGui().Text("Click");
+        imGui().Text("Meeeeee!!!");
+        imLayout().EndLayout();
 
-        ImRect rect = ImTemp.ImRect_1(ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        ImRect rect = temp().ImRect_1(imGui().GetItemRectMin(), imGui().GetItemRectMax());
         int selectedColor = ImGuiShared.rgba(255, 255, 255, 60);
         int houveredColor = ImGuiShared.rgba(255, 255, 255, 60);
         int houveredStrokeColor = ImGuiShared.rgba(255, 255, 255, 100);
         ImGuiButtonFlags.CUSTOM.setValue(ImGuiButtonFlagsPrivate_.PressedOnRelease.getValue());
-        int click = ImLayout.ButtonBehavior(199, rect, selected, selectedColor, houveredColor, houveredStrokeColor, ImGuiButtonFlags.CUSTOM, 0.160f);
+        int click = imLayout().ButtonBehavior(199, rect, selected, selectedColor, houveredColor, houveredStrokeColor, ImGuiButtonFlags.CUSTOM.getValue(), 0.160f);
         if (click > 0) {
             if(click == 1) {
                 selected = !selected;
@@ -84,79 +86,79 @@ public class LayoutTestView {
 
     private void renderTree() {
         float height = 10;
-        ImLayout.BeginTree("RootId");
-        ImLayout.BeginTreeLayout(ImLayout.GetTreeHeight(height), false, false);
-        ImLayout.SetOrientation(ImOrientation.HORIZONTAL);
+        imLayout().BeginTree("RootId");
+        imLayout().BeginTreeLayout(imLayout().GetTreeHeight(height), false, false);
+        imLayout().SetOrientation(ImOrientation.HORIZONTAL);
         {
-            ImLayout.BeginAlign("111", ImLayout.MATCH_PARENT, ImLayout.MATCH_PARENT, 0f, 0.5f);
-            ImGui.Text("Root");
+            imLayout().BeginAlign("111", imLayout().getMATCH_PARENT(), imLayout().getMATCH_PARENT(), 0f, 0.5f);
+            imGui().Text("Root");
 
-            ImLayout.ShowLayoutDebug();
-            ImLayout.EndAlign();
-            ImGui.SameLine();
+            imLayout().ShowLayoutDebug();
+            imLayout().EndAlign();
+            imGui().SameLine();
         }
 
         {
-            ImLayout.BeginAlign("222", ImLayout.MATCH_PARENT, ImLayout.MATCH_PARENT, 0.5f, 0.5f);
-            ImGui.Text("- " + 2);
-            ImLayout.ShowLayoutDebug();
-            ImLayout.EndAlign();
+            imLayout().BeginAlign("222", imLayout().getMATCH_PARENT(), imLayout().getMATCH_PARENT(), 0.5f, 0.5f);
+            imGui().Text("- " + 2);
+            imLayout().ShowLayoutDebug();
+            imLayout().EndAlign();
         }
 
-        ImLayout.EndTreeLayout();
-        if(ImLayout.IsTreeOpen()) {
+        imLayout().EndTreeLayout();
+        if(imLayout().IsTreeOpen()) {
             {
-                ImLayout.BeginTree("Assets");
-                ImLayout.BeginTreeLayout(ImLayout.GetTreeHeight(height), false, false);
-                ImGui.Text("Assets");
-                ImLayout.EndTreeLayout();
-                if(ImLayout.IsTreeOpen()) {
+                imLayout().BeginTree("Assets");
+                imLayout().BeginTreeLayout(imLayout().GetTreeHeight(height), false, false);
+                imGui().Text("Assets");
+                imLayout().EndTreeLayout();
+                if(imLayout().IsTreeOpen()) {
                     {
-                        ImLayout.BeginTree("Item01");
-                        ImLayout.BeginTreeLayout(ImLayout.GetTreeHeight(height), true, false);
-                        ImGui.Text("Item01");
+                        imLayout().BeginTree("Item01");
+                        imLayout().BeginTreeLayout(imLayout().GetTreeHeight(height), true, false);
+                        imGui().Text("Item01");
 
-                        ImGui.SameLine();
+                        imGui().SameLine();
 
-                        if(ImGui.Button("HELLO")) {
+                        if(imGui().Button("HELLO")) {
                             System.out.println("HELLOO");
                         }
-                        ImLayout.EndTreeLayout();
-                        if(ImLayout.IsTreeOpen()) {
+                        imLayout().EndTreeLayout();
+                        if(imLayout().IsTreeOpen()) {
                         }
-                        ImLayout.EndTree();
+                        imLayout().EndTree();
                     }
                     {
-                        ImLayout.BeginTree("Item02");
-                        ImLayout.BeginTreeLayout(ImLayout.GetTreeHeight(height), true, false);
-                        ImGui.Text("Item02");
-                        ImLayout.EndTreeLayout();
-                        if(ImLayout.IsTreeOpen()) {
+                        imLayout().BeginTree("Item02");
+                        imLayout().BeginTreeLayout(imLayout().GetTreeHeight(height), true, false);
+                        imGui().Text("Item02");
+                        imLayout().EndTreeLayout();
+                        if(imLayout().IsTreeOpen()) {
                         }
-                        ImLayout.EndTree();
+                        imLayout().EndTree();
                     }
                     {
-                        ImLayout.BeginTree("Item03");
-                        ImLayout.BeginTreeLayout(ImLayout.GetTreeHeight(height), true, false);
-                        ImGui.Text("Item03");
-                        ImLayout.EndTreeLayout();
-                        if(ImLayout.IsTreeOpen()) {
+                        imLayout().BeginTree("Item03");
+                        imLayout().BeginTreeLayout(imLayout().GetTreeHeight(height), true, false);
+                        imGui().Text("Item03");
+                        imLayout().EndTreeLayout();
+                        if(imLayout().IsTreeOpen()) {
                         }
-                        ImLayout.EndTree();
+                        imLayout().EndTree();
                     }
                     {
-                        ImLayout.BeginTree("Item04");
-                        ImLayout.BeginTreeLayout(ImLayout.GetTreeHeight(height), true, false);
-                        ImGui.Text("Item04");
-                        ImLayout.EndTreeLayout();
-                        if(ImLayout.IsTreeOpen()) {
+                        imLayout().BeginTree("Item04");
+                        imLayout().BeginTreeLayout(imLayout().GetTreeHeight(height), true, false);
+                        imGui().Text("Item04");
+                        imLayout().EndTreeLayout();
+                        if(imLayout().IsTreeOpen()) {
                         }
-                        ImLayout.EndTree();
+                        imLayout().EndTree();
                     }
                 }
-                ImLayout.EndTree();
+                imLayout().EndTree();
             }
         }
-        ImLayout.EndTree();
+        imLayout().EndTree();
     }
 }

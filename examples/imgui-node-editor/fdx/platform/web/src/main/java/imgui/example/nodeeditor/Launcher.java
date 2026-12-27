@@ -3,7 +3,7 @@ package imgui.example.nodeeditor;
 import io.github.libfdx.backend.web.WebApplicationBackend;
 import io.github.libfdx.backend.web.WebApplicationConfig;
 import io.github.libfdx.graphics.gl.web.WebGLProvider;
-import io.github.libfdx.imgui.FdxImGuiRenderers;
+import imgui.fdx.FdxImGuiRenderers;
 
 public class Launcher {
 

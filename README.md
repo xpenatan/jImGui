@@ -5,109 +5,135 @@
 [![Maven Central Version](https://img.shields.io/maven-central/v/com.github.xpenatan.jImGui/imgui-core)](https://central.sonatype.com/namespace/com.github.xpenatan.jImGui)
 [![Snapshots](https://img.shields.io/badge/snapshot-commit--SNAPSHOT-red)](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/com/github/xpenatan/jImGui/)
 
-jImGui is a java binding for C++ [dear-imgui](https://github.com/ocornut/imgui). <br>
-It uses webidl file to generate java methods with the help of [jParser](https://github.com/xpenatan/jParser). <br>
-It's meant to be small and 1-1 to C++. ImGui::Begin() is ImGui.Begin() and so on.
-
-The libFDX renderer and platform integration are owned and published by
-[libFDX](https://github.com/libfdx/libfdx) as `io.github.libfdx:imgui_ext`.
+jImGui provides Java bindings for [Dear ImGui](https://github.com/ocornut/imgui) and three extensions.
+[jParser 2.0](https://github.com/xpenatan/jParser) generates Java and C++ bindings from the WebIDL files at build time.
+The [jParser 1.0 backup](https://github.com/xpenatan/jImGui/tree/backup/jparser-1.0) preserves the previous static API, TeaVM C targets and snapshot `7186505-SNAPSHOT`.
 
 <p align="center"><img src="https://i.imgur.com/rXk4Aq0.gif"/></p>
 
-## Supported extensions:
-[imgui-node-editor](https://github.com/thedmd/imgui-node-editor) <br>
-[ImGuiColorTextEdit](https://github.com/goossens/ImGuiColorTextEdit/) <br>
-[ImLayout](https://github.com/xpenatan/jImGui/tree/master/extensions/imlayout) <br>
+## Building from source
 
-### ImGui current state:
+Use JDK 25, the Android SDK, CMake and a C++ compiler for your host. Start in a Visual Studio x64 developer shell on Windows.
+For Android native builds, set `ANDROID_NDK_HOME` and install Ninja. For WebAssembly, activate the Emscripten SDK and install Ninja.
 
-| Emscripten | Windows | Linux | Mac | Android | iOS |
-|:----------:|:-------:|:-----:|:---:|:-------:|:---:|
-|     ✅      | ✅ | ✅ |  ✅  | ⚠️ | ❌ |
-
-* ✅: Have a working build.
-* ⚠️: Have a working build, but it's not ready yet.
-* ❌: Build not ready.
-
-Note: 
-```
-* Only snapshot builds are currently available. 
-* There are 2 ImGui builds. The first contains ImGui only. The second (Ext) contains ImGui with extensions. 
+```sh
+./gradlew download_all_sources
+./gradlew api_generate_sources
+./gradlew jni_windows_x64_release ffm_windows_x64_release
+./gradlew :imgui:bindings:jni:test :imgui:bindings:ffm:test
+./gradlew :examples:basic:gdx:platform:desktop:gl-jni:imgui_basic_jni_gdx_desktop_gl_run
 ```
 
-## Setup
+Use `linux_x64`, `macos_x64` or `macos_arm64` in place of `windows_x64` on those hosts.
+The unqualified build tasks include [ImLayout](extensions/imlayout), [ImGuiColorTextEdit](https://github.com/goossens/ImGuiColorTextEdit/) and [imgui-node-editor](https://github.com/thedmd/imgui).
+Run `:imgui:builder:jni_windows_x64_release` to build just ImGui on Windows.
 
-Use the version shown in a successful [snapshot build](https://github.com/xpenatan/jImGui/actions/workflows/snapshot.yml).
-`<commit>` is the first seven characters of the jImGui commit after code generation.
+```sh
+./gradlew :imgui:builder:jni_android_release :imgui:android:jni:bundleReleaseAar
+./gradlew web_wasm_release
+./gradlew :examples:basic:gdx:platform:web:gl:imgui_basic_wasm_gdx_web_gl_run
+```
 
-    jImGuiVersion = "<commit>-SNAPSHOT"
-    libFdxVersion = "62219e0-SNAPSHOT"
+ImGui and each extension use the same layout. Edit the IDL and native wrappers in `builder/` and handwritten Java in `base/`. Modules that fetch upstream code also have a `download/` directory. Git ignores the generated `core/src/main/java` and `bindings/*/src/main/java` trees.
+
+To regenerate a single extension, use its builder task, for example `./gradlew :extensions:imgui-node-editor:builder:api_generate_sources`.
+
+## Using the bindings
+
+Use `ImGuiLoader.imGui()` for Dear ImGui operations and `ImGuiLoader.api()` to construct native objects.
+The desktop facade loads its native library on first use.
+
+```java
+import static imgui.ImGuiLoader.api;
+import static imgui.ImGuiLoader.imGui;
+
+var context = imGui().CreateContext();
+try {
+    System.out.println(imGui().GetVersion());
+    var size = api().createImVec2(640, 480);
+    try {
+        imGui().GetIO().setDisplaySize(size);
+    } finally {
+        size.dispose();
+    }
+} finally {
+    imGui().DestroyContext(context);
+}
+```
+
+Keep borrowed objects within the lifetime of their owner. Dispose objects created through the facade and unregister retained callbacks before disposing their registrations.
+For asynchronous loading, call `ImGuiLoader.init((success, error) -> { ... })`. On the JVM the callback runs on a worker thread. Schedule graphics work on the render thread.
+On the web, wait for this callback before calling the facade.
+
+## Maven artifacts
+
+Use a successful [snapshot build](https://github.com/xpenatan/jImGui/actions/workflows/snapshot.yml) from the jParser 2 line.
+Replace `<commit>` with the first seven characters of the jImGui commit that triggered the build.
 
 ```kotlin
+val jImGuiVersion = "<commit>-SNAPSHOT"
+
 repositories {
-    mavenLocal()
     mavenCentral()
     maven("https://central.sonatype.com/repository/maven-snapshots/")
 }
 ```
 
-### Core module
-```groovy
-dependencies {
-    implementation("com.github.xpenatan.jImGui:imgui-core:$project.jImGuiVersion")
-    implementation("io.github.libfdx:imgui_ext:$project.libFdxVersion")
+In a shared module, compile against the portable API.
 
-    // Extensions
-    implementation "com.github.xpenatan.jImGui:imlayout-core:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:textedit-core:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:nodeeditor-core:$project.jImGuiVersion"
+```kotlin
+dependencies {
+    compileOnly("com.github.xpenatan.jImGui:imgui-core:$jImGuiVersion")
 }
 ```
 
-### Desktop module
-```groovy
-dependencies {
-    implementation("com.github.xpenatan.jImGui:imgui-jni:$project.jImGuiVersion")
-    implementation("com.github.xpenatan.jImGui:imgui-ffm:$project.jImGuiVersion")
+Choose one binding in the application. For desktop JNI use
 
-    // Extensions
-    implementation "com.github.xpenatan.jImGui:imlayout-jni:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:imlayout-ffm:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:textedit-jni:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:textedit-ffm:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:nodeeditor-jni:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:nodeeditor-ffm:$project.jImGuiVersion"
+```kotlin
+dependencies {
+    implementation("com.github.xpenatan.jImGui:imgui-jni:$jImGuiVersion")
+    runtimeOnly("com.github.xpenatan.jImGui:imgui-jni_desktop:$jImGuiVersion")
 }
 ```
 
-### TeaVM module
-```groovy
-dependencies {
-    implementation("com.github.xpenatan.jImGui:imgui-web:$project.jImGuiVersion")
+For FFM use `imgui-ffm` and `imgui-ffm_desktop` with JDK 25 and `--enable-native-access=ALL-UNNAMED`.
+To ship a single host, replace `_desktop` with `_windows_x64`, `_linux_x64`, `_mac_x64` or `_mac_arm64`.
+For Android use `imgui-android`.
 
-    // Extensions
-    implementation "com.github.xpenatan.jImGui:imlayout-web:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:textedit-web:$project.jImGuiVersion"
-    implementation "com.github.xpenatan.jImGui:nodeeditor-web:$project.jImGuiVersion"
+The web examples target TeaVM WebAssembly GC only. Add both the web binding and its Wasm runtime.
+
+```kotlin
+dependencies {
+    implementation("com.github.xpenatan.jImGui:imgui-web:$jImGuiVersion")
+    runtimeOnly("com.github.xpenatan.jImGui:imgui-web_wasm:$jImGuiVersion")
 }
 ```
 
-## Running examples with Maven artifacts
+The web builders package the Wasm modules and browser loader scripts from the runtime classpath. jParser loads them when you call `ImGuiLoader.init`.
 
-Examples use the published jImGui artifacts by default. The mode and artifact
-version are configured in `gradle/libs.versions.toml`:
+Extension artifacts use the same desktop and web suffixes with `imlayout`, `textedit` or `nodeeditor`. Load the extension after ImGui. Each WebAssembly extension uses its own loader and shares the ImGui host.
 
-```toml
-[versions]
-examplesUseMavenArtifacts = "true"
-repoLibVersion = "<commit>-SNAPSHOT"
+The examples use local projects by default. To try published bindings, set `repoLibVersion` in `gradle/libs.versions.toml` to a compatible jImGui snapshot and set `examplesUseMavenArtifacts=true` in `local.properties`.
+
+## libFDX backend
+
+The [libFDX backend](backends/fdx) provides rendering, input, texture registration and multi-viewport support for Java 25. Add it alongside your chosen jImGui binding and libFDX platform provider.
+
+```kotlin
+dependencies {
+    implementation("com.github.xpenatan.jImGui:fdx:$jImGuiVersion")
+}
 ```
 
-Set `repoLibVersion` to a published jImGui snapshot or release such as `1.92.9b.0`.
-Set `examplesUseMavenArtifacts=false` in the root `local.properties` file to
-use the jImGui projects in this checkout.
+After `ImGuiLoader` finishes loading, create the backend once on the render thread. For multiple viewports, pass the application's graphics provider to `FdxImGui.create(fdx, graphicsProvider)`.
 
-## Build source
+```java
+var backend = imgui.fdx.FdxImGui.create(fdx);
 
-* Requirements: Java 11, mingw64 and emscripten
-* Windows only for now.
+// Each frame, while the libFDX graphics frame is active
+backend.beginFrame();
+// Build your ImGui UI here.
+backend.render();
+```
+
+Call `backend.dispose()` before shutting down libFDX. The [basic example](examples/basic/fdx/core/src/main/java/imgui/example/renderer/FdxImGuiExampleBackend.java) shows the lifecycle and texture registration.

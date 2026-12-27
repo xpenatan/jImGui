@@ -1,12 +1,7 @@
-plugins {
-    id("java")
-}
+plugins { id("java-library") }
 
-java {
-    sourceCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-    targetCompatibility = JavaVersion.toVersion(libs.versions.javaMain.get())
-}
+tasks.compileJava { options.release.set(17) }
 
 dependencies {
-    implementation(libs.bundles.jParserBaseArtifacts)
+    compileOnly(project(":imgui:core"))
 }

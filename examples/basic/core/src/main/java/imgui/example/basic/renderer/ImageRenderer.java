@@ -1,7 +1,7 @@
 package imgui.example.basic.renderer;
 
-import imgui.ImGui;
-import imgui.ImTemp;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.ImTextureRef;
 import imgui.example.renderer.ExampleTexture;
 import imgui.example.renderer.ImGuiShared;
@@ -19,8 +19,8 @@ public class ImageRenderer implements UIRenderer {
     @Override
     public void render() {
         ImTextureRef textureRef = ImGuiShared.textureRef(texture);
-        ImGui.Image(textureRef, ImTemp.ImVec2_1(64, 64));
-        ImGui.Image(ImGuiShared.textureRef(circle), ImTemp.ImVec2_1(circle.width(), circle.height()));
+        imGui().Image(textureRef, temp().ImVec2_1(64, 64));
+        imGui().Image(ImGuiShared.textureRef(circle), temp().ImVec2_1(circle.width(), circle.height()));
     }
 
     @Override

@@ -32,3 +32,13 @@ libs/
 *.ini
 
 **/webapp/**
+
+# jParser generates these roots from the builder inputs.
+/imgui/core/src/main/java/
+/imgui/bindings/*/src/main/java/
+/extensions/imlayout/core/src/main/java/
+/extensions/imlayout/bindings/*/src/main/java/
+/extensions/ImGuiColorTextEdit/core/src/main/java/
+/extensions/ImGuiColorTextEdit/bindings/*/src/main/java/
+/extensions/imgui-node-editor/core/src/main/java/
+/extensions/imgui-node-editor/bindings/*/src/main/java/

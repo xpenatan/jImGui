@@ -1,13 +1,13 @@
 package imgui.example.basic.renderer;
 
+import static imgui.ImGuiLoader.imGui;
 
-import com.github.xpenatan.jparser.runtime.helper.NativeFloatArray;
-import imgui.ImGui;
+
 
 public class ColorRenderer implements UIRenderer {
 
-    private final NativeFloatArray color3 = new NativeFloatArray(3);
-    private final NativeFloatArray color4 = new NativeFloatArray(4);
+    private final float[] color3 = new float[3];
+    private final float[] color4 = new float[4];
 
     public ColorRenderer() {
     }
@@ -15,18 +15,18 @@ public class ColorRenderer implements UIRenderer {
     @Override
     public void render() {
 
-        if(ImGui.ColorEdit3("color 01", color3)) {
-            float r = color3.getValue(0);
-            float g = color3.getValue(1);
-            float b = color3.getValue(2);
+        if(imGui().ColorEdit3("color 01", color3)) {
+            float r = color3[0];
+            float g = color3[1];
+            float b = color3[2];
             System.out.println("Red: " + r + " Green: " + g + " Blue: " + b);
         }
 
-        if(ImGui.ColorEdit4("color 02", color4)) {
-            float r = color3.getValue(0);
-            float g = color4.getValue(1);
-            float b = color4.getValue(2);
-            float a = color4.getValue(3);
+        if(imGui().ColorEdit4("color 02", color4)) {
+            float r = color3[0];
+            float g = color4[1];
+            float b = color4[2];
+            float a = color4[3];
             System.out.println("Red: " + r + " Green: " + g + " Blue: " + b + " Alpha: " + a);
         }
     }

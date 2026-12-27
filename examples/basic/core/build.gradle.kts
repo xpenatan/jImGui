@@ -16,6 +16,4 @@ dependencies {
     else {
         compileOnly(project(":imgui:core"))
     }
-
-    implementation(libs.jParserLoaderCore)
 }

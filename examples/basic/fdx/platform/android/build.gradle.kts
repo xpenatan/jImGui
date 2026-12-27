@@ -34,11 +34,6 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.androidDesugar)
 
-    configurations.configureEach {
-        exclude(module = "imgui-core")
-        exclude(group = "com.github.xpenatan.jParser", module = "runtime-core")
-    }
-
     if(rootProject.extra["examplesUseMavenArtifacts"] as Boolean) {
         implementation(libs.jImGuiImguiAndroid)
     }
@@ -46,16 +41,7 @@ dependencies {
         implementation(project(":imgui:android:jni"))
     }
 
-    implementation(project(":examples:shared")) {
-        exclude(module = "core")
-    }
-    implementation(project(":examples:basic:core")) {
-        exclude(module = "core")
-    }
-    implementation(project(":examples:basic:fdx:core")) {
-        exclude(module = "core")
-    }
-    implementation(libs.libFdxImguiExt)
+    implementation(project(":examples:basic:fdx:core"))
     implementation(libs.libFdxBackendAndroid)
     implementation(libs.libFdxFdxAndroid)
     implementation(libs.libFdxVulkanAndroidJni)

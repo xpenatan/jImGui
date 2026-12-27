@@ -1,14 +1,12 @@
 package imgui.example.nodeeditor.demo;
 
-import imgui.ImGui;
-import imgui.ImTemp;
-import imgui.ImVec2;
+import static imgui.extension.nodeeditor.NodeEditorLoader.nodeEditor;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.example.nodeeditor.blueprint.BlueprintNodeBuilder;
 import imgui.example.nodeeditor.blueprint.Drawing;
 import imgui.example.nodeeditor.blueprint.ExampleVec2;
 import imgui.example.renderer.ImGuiShared;
-import imgui.extension.nodeeditor.EditorContext;
-import imgui.extension.nodeeditor.NodeEditor;
 import imgui.extension.nodeeditor.PinKind;
 
 import java.util.ArrayList;
@@ -31,9 +29,9 @@ public class BlueprintExample {
         builder = new BlueprintNodeBuilder(0, 1, 1);
     }
 
-    public void render(EditorContext editorContext) {
-        NodeEditor.SetCurrentEditor(editorContext);
-        NodeEditor.Begin("Node editor");
+    public void render(long editorContext) {
+        nodeEditor().SetCurrentEditor(editorContext);
+        nodeEditor().Begin("Node editor");
         {
             for(Node node : nodes) {
                 if(node.type != NodeType.Blueprint && node.type != NodeType.Simple)
@@ -52,8 +50,8 @@ public class BlueprintExample {
                 if(!isSimple) {
                     builder.Header(node.color);
 
-                    ImGui.TextUnformatted(node.name);
-                    ImGui.Dummy(ImTemp.ImVec2_1(0, 28));
+                    imGui().TextUnformatted(node.name);
+                    imGui().Dummy(temp().ImVec2_1(0, 28));
 
                     if(hasOutputDelegates) {
 //                        ImGui::BeginVertical ("delegates", ImVec2(0, 28));
@@ -95,24 +93,24 @@ public class BlueprintExample {
                 }
 
                 for(Pin input : node.inputs) {
-//                    float alpha = ImGui.GetStyle().get_Alpha();
+//                    float alpha = imGui().GetStyle().getAlpha();
 //                    if (newLinkPin && !CanCreateLink(newLinkPin, &input) && &input != newLinkPin) {
 //                        alpha = alpha * (48.0f / 255.0f);
 //                    }
 
                     builder.Input(input.id);
-//                    ImGui.PushStyleVar(ImGuiStyleVar_Alpha, alpha);
+//                    imGui().PushStyleVar(ImGuiStyleVar_Alpha, alpha);
 //                    DrawPinIcon(input, IsPinLinked(input.ID), (int)(alpha * 255));
 //                    ImGui::Spring (0);
                     if(!input.name.isEmpty()) {
-                        ImGui.TextUnformatted(input.name);
+                        imGui().TextUnformatted(input.name);
 //                        ImGui::Spring(0);
                     }
                     if(input.type == PinType.Bool) {
-                        ImGui.Button("Hello");
+                        imGui().Button("Hello");
 //                        ImGui::Spring(0);
                     }
-                    ImGui.PopStyleVar();
+                    imGui().PopStyleVar();
                     builder.EndInput();
                 }
 
@@ -135,22 +133,19 @@ public class BlueprintExample {
             }
 
 
-            ImVec2 openPopupPosition = ImGui.GetMousePos();
-//            float mouseX = openPopupPosition.get_x();
-//            float mouseY = openPopupPosition.get_y();
 
-            NodeEditor.Suspend();
-            if(NodeEditor.ShowBackgroundContextMenu()) {
-                ImGui.OpenPopup(MENU_CREATE_NODE);
+            nodeEditor().Suspend();
+            if(nodeEditor().ShowBackgroundContextMenu()) {
+                imGui().OpenPopup(MENU_CREATE_NODE);
             }
-            NodeEditor.Resume();
+            nodeEditor().Resume();
 
-            NodeEditor.Suspend();
+            nodeEditor().Suspend();
 //            renderCreateNodeMenu(mouseX, mouseY);
-            NodeEditor.Resume();
+            nodeEditor().Resume();
         }
-        NodeEditor.End();
-        NodeEditor.SetCurrentEditor(null);
+        nodeEditor().End();
+        nodeEditor().SetCurrentEditor(0);
     }
 
     void DrawPinIcon(Pin pin, boolean connected, int alpha) {
@@ -215,19 +210,19 @@ public class BlueprintExample {
     }
 
     private void renderCreateNodeMenu(float mouseX, float mouseY) {
-        if(ImGui.BeginPopup(MENU_CREATE_NODE)) {
+        if(imGui().BeginPopup(MENU_CREATE_NODE)) {
             Node node = null;
 
-            if(ImGui.MenuItem("Input Action")) {
+            if(imGui().MenuItem("Input Action")) {
                 node = SpawnInputActionNode();
             }
 
             if(node != null) {
                 BuildNodes();
-                NodeEditor.SetNodePosition(node.id, ImTemp.ImVec2_1(mouseX, mouseY));
+                nodeEditor().SetNodePosition(node.id, temp().ImVec2_1(mouseX, mouseY));
             }
 
-            ImGui.EndPopup();
+            imGui().EndPopup();
         }
     }
 

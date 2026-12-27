@@ -1,6 +1,6 @@
 package imgui.example.basic;
 
-import io.github.libfdx.backend.web.WebBuilder;
+import io.github.libfdx.backend.web.project.WebBuilder;
 import org.teavm.tooling.ConsoleTeaVMToolLog;
 
 import java.nio.file.Path;
@@ -14,7 +14,7 @@ public final class Build {
         boolean useWebGl = "gl".equalsIgnoreCase(System.getProperty("imgui.graphics", "wgpu"));
         Class<?> launcherClass = useWebGl ? WebGlLauncher.class : WebWgpuLauncher.class;
         String graphicsName = useWebGl ? "WebGL" : "WebGPU";
-        WebBuilder.wasm()
+        WebBuilder.create()
                 .classpathFromCurrentJvm()
                 .webappDirectory(Path.of("build/dist"))
                 .cacheDirectory(Path.of("build/teavm-cache"))

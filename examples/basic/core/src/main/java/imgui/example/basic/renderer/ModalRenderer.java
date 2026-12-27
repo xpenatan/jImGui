@@ -1,6 +1,7 @@
 package imgui.example.basic.renderer;
 
-import imgui.ImGui;
+import static imgui.ImGuiLoader.imGui;
+
 
 public class ModalRenderer implements UIRenderer {
 
@@ -9,17 +10,17 @@ public class ModalRenderer implements UIRenderer {
 
     @Override
     public void render() {
-        if(ImGui.Button("Show Modal")) {
-            ImGui.OpenPopup("Modal");
+        if(imGui().Button("Show Modal")) {
+            imGui().OpenPopup("Modal");
         }
 
-        if(ImGui.BeginPopupModal("Modal")) {
-            ImGui.Text("Hello text");
+        if(imGui().BeginPopupModal("Modal")) {
+            imGui().Text("Hello text");
 
-            if(ImGui.Button("Close")) {
-                ImGui.CloseCurrentPopup();
+            if(imGui().Button("Close")) {
+                imGui().CloseCurrentPopup();
             }
-            ImGui.EndPopup();
+            imGui().EndPopup();
         }
     }
 

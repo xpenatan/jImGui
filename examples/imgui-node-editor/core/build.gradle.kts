@@ -16,8 +16,6 @@ dependencies {
     }
     else {
         compileOnly(project(":imgui:core"))
-        compileOnly(project(":extensions:imgui-node-editor:nodeeditor-core"))
+        compileOnly(project(":extensions:imgui-node-editor:core"))
     }
-
-    implementation(libs.jParserLoaderCore)
 }

@@ -2,11 +2,6 @@ plugins {
     id("java")
 }
 
-val wasmLibraries by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
-
 java {
     sourceCompatibility = JavaVersion.toVersion(libs.versions.javaFFM.get())
     targetCompatibility = JavaVersion.toVersion(libs.versions.javaFFM.get())
@@ -20,18 +15,19 @@ dependencies {
 
     if(rootProject.extra["examplesUseMavenArtifacts"] as Boolean) {
         implementation(libs.jImGuiImguiWeb)
-        wasmLibraries(libs.jImGuiImguiWebWasm)
+        runtimeOnly(libs.jImGuiImguiWebWasm)
         implementation(libs.jImGuiTextEditWeb)
-        wasmLibraries(libs.jImGuiTextEditWebWasm)
+        runtimeOnly(libs.jImGuiTextEditWebWasm)
     }
     else {
-        implementation(project(":imgui:web:wasm"))
-        wasmLibraries(project(path = ":imgui:web:wasm", configuration = "wasmRuntimeElements"))
-        implementation(project(":extensions:ImGuiColorTextEdit:textedit-web"))
-        wasmLibraries(project(path = ":extensions:ImGuiColorTextEdit:textedit-web", configuration = "wasmRuntimeElements"))
+        implementation(project(":imgui:bindings:web"))
+        runtimeOnly(project(path = ":imgui:bindings:web", configuration = "wasmRuntimeElements"))
+        implementation(project(":extensions:ImGuiColorTextEdit:bindings:web"))
+        runtimeOnly(project(path = ":extensions:ImGuiColorTextEdit:bindings:web", configuration = "wasmRuntimeElements"))
     }
-    implementation(libs.libFdxImguiExt)
 
+    implementation(libs.teavmJsoApis)
+    implementation(libs.teavmTooling)
     implementation(libs.libFdxBackendWeb)
     implementation(libs.libFdxGlWeb)
 }
@@ -40,14 +36,5 @@ tasks.register<JavaExec>("textedit_web_run") {
     group = "example-teavm"
     description = "Build teavm example"
     mainClass.set(mainClassName)
-    classpath = sourceSets["main"].runtimeClasspath + wasmLibraries
-    inputs.files(wasmLibraries)
-    doLast {
-        copy {
-            from(wasmLibraries.map { zipTree(it) }) {
-                include("*.js", "*.wasm")
-            }
-            into(layout.buildDirectory.dir("dist/scripts"))
-        }
-    }
+    classpath = sourceSets["main"].runtimeClasspath
 }

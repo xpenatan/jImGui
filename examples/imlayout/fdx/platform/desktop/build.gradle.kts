@@ -20,11 +20,10 @@ dependencies {
         implementation(libs.jImGuiImlayoutJniDesktop)
     }
     else {
-        implementation(project(":imgui:desktop:jni"))
-        implementation(project(":extensions:imlayout:imlayout-jni"))
+        implementation(project(":imgui:bindings:jni"))
+        implementation(project(":extensions:imlayout:bindings:jni"))
     }
 
-    implementation(libs.libFdxImguiExt)
     implementation(libs.libFdxBackendDesktop)
     runtimeOnly(libs.libFdxFdxDesktop)
     runtimeOnly(libs.libFdxGlDesktop)

@@ -1,37 +1,37 @@
 package imgui;
 
-import com.github.xpenatan.jParser.loader.JParserLibraryLoader;
-import com.github.xpenatan.jParser.loader.JParserLibraryLoaderListener;
-import com.github.xpenatan.jparser.runtime.RuntimeLoader;
+import com.github.xpenatan.jparser.loader.JParserLibraryLoader;
 
-/**
- * @author xpenatan
- */
-public class ImGuiLoader {
+public final class ImGuiLoader {
+    private ImGuiLoader() {}
 
-    /*[-JNI;-NATIVE]
-        #include "ImGuiCustom.h"
-    */
+    public interface OnLoad {
+        void onLoad(boolean success, Throwable failure);
+    }
 
-    /*[-FFM;-NATIVE]
-        #include "ImGuiCustom.h"
-    */
+    // On the web, wait for the Wasm module before constructing its facade.
+    private static final class Bindings {
+        static final ImGuiApi API = new ImGuiApi();
+        static final ImGui IMGUI = API.createImGui();
+        static final ImGuiInternal INTERNAL = API.createImGuiInternal();
+        static final ImTemp TEMP = API.createImTemp();
+    }
 
-    /*[-TEAVM_C;-NATIVE]
-        #include "ImGuiCustom.h"
-    */
+    public static ImGuiApi api() { return Bindings.API; }
 
-    public static void init(JParserLibraryLoaderListener listener) {
-        RuntimeLoader.init(new JParserLibraryLoaderListener() {
-            @Override
-            public void onLoad(boolean idl_isSuccess, Throwable idl_t) {
-                if(idl_isSuccess) {
-                    JParserLibraryLoader.load("imgui", listener);
-                }
-                else {
-                    listener.onLoad(false, idl_t);
-                }
+    public static ImGui imGui() { return Bindings.IMGUI; }
+    public static ImGuiInternal internal() { return Bindings.INTERNAL; }
+    public static ImTemp temp() { return Bindings.TEMP; }
+
+    public static void init(OnLoad listener) {
+        JParserLibraryLoader.loadAsync("imgui", () -> {
+            try {
+                api();
+            } catch (Throwable failure) {
+                listener.onLoad(false, failure);
+                return;
             }
-        });
+            listener.onLoad(true, null);
+        }, failure -> listener.onLoad(false, failure));
     }
 }

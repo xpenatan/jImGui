@@ -1,7 +1,7 @@
 package imgui.example.renderer.gdx;
 
+import static imgui.ImGuiLoader.imGui;
 import com.badlogic.gdx.Gdx;
-import imgui.ImGui;
 import imgui.example.renderer.ExampleTexture;
 import imgui.example.renderer.ImGuiExampleBackend;
 import imgui.gdx.ImGuiGdxImpl;
@@ -27,8 +27,8 @@ final class GdxImGuiExampleBackend implements ImGuiExampleBackend {
 
     @Override
     public void render() {
-        ImGui.Render();
-        renderer.render(ImGui.GetDrawData());
+        imGui().Render();
+        renderer.render(imGui().GetDrawData());
     }
 
     @Override
@@ -55,6 +55,6 @@ final class GdxImGuiExampleBackend implements ImGuiExampleBackend {
         }
         textures.clear();
         renderer.dispose();
-        ImGui.DestroyContext();
+        imGui().DestroyContext();
     }
 }

@@ -1,8 +1,8 @@
 package imgui.example.textedit;
 
-import com.github.xpenatan.jparser.runtime.helper.NativeLong;
-import imgui.ImGui;
-import imgui.ImTemp;
+import static imgui.ImGuiLoader.api;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.imGui;
 import imgui.example.renderer.ImGuiRenderer;
 import imgui.enums.ImGuiCond;
 import imgui.extension.textedit.TextEditor;
@@ -12,17 +12,17 @@ public class TextEditExample extends ImGuiRenderer {
 
     private TextEditor editor;
 
-    private NativeLong outLine;
-    private NativeLong outColumn;
+    private long[] outLine;
+    private long[] outColumn;
 
     @Override
     public void show() {
         super.show();
 
-        outLine = new NativeLong();
-        outColumn = new NativeLong();
+        outLine = new long[1];
+        outColumn = new long[1];
 
-        editor = new TextEditor();
+        editor = imgui.extension.textedit.TextEditLoader.api().createTextEditor();
         editor.SetLanguage(TextEditorLanguage.Lua);
 
         String code = "\n" +
@@ -40,13 +40,21 @@ public class TextEditExample extends ImGuiRenderer {
     public void renderImGui() {
         editor.GetCurrentCursorPosition(outLine, outColumn);
 
-        ImGui.SetNextWindowSize(ImTemp.ImVec2_1(900, 600), ImGuiCond.Once);
-        ImGui.Begin("Editor");
+        imGui().SetNextWindowSize(temp().ImVec2_1(900, 600), ImGuiCond.Once);
+        imGui().Begin("Editor");
 
-        String text = "\t" + (outLine.getValue() + 1) + "/" + (outColumn.getValue() + 1) + " " + editor.GetLineCount() + " | " + (editor.CanUndo() ? "*" : " ") + " | " + editor.GetLanguageName().c_str();
-        ImGui.Text(text);
+        String text = "\t" + (outLine[0] + 1) + "/" + (outColumn[0] + 1) + " " + editor.GetLineCount() + " | " + (editor.CanUndo() ? "*" : " ") + " | " + editor.GetLanguageName();
+        imGui().Text(text);
 
-        editor.Render("Title", ImGui.GetContentRegionAvail());
-        ImGui.End();
+        var size = imGui().GetContentRegionAvail();
+        editor.Render("Title", size);
+        size.dispose();
+        imGui().End();
+    }
+
+    @Override
+    public void dispose() {
+        if (editor != null) editor.dispose();
+        super.dispose();
     }
 }

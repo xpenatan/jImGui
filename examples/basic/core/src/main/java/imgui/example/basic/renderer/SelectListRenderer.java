@@ -1,7 +1,7 @@
 package imgui.example.basic.renderer;
 
-import imgui.ImGui;
 
+import static imgui.ImGuiLoader.imGui;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,15 +22,15 @@ public class SelectListRenderer implements UIRenderer {
     @Override
     public void render() {
         String selectedText = items.get(currentIndex);
-        if(ImGui.BeginCombo("##selectListId", selectedText)) {
+        if(imGui().BeginCombo("##selectListId", selectedText)) {
             for(int i = 0; i < items.size(); i++) {
                 String item = items.get(i);
                 boolean selected = i == currentIndex;
-                if(ImGui.Selectable(item, selected)) {
+                if(imGui().Selectable(item, selected)) {
                     currentIndex = i;
                 }
             }
-            ImGui.EndCombo();
+            imGui().EndCombo();
         }
     }
 

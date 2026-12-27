@@ -20,11 +20,10 @@ dependencies {
         implementation(libs.jImGuiNodeEditorJniDesktop)
     }
     else {
-        implementation(project(":imgui:desktop:jni"))
-        implementation(project(":extensions:imgui-node-editor:nodeeditor-jni"))
+        implementation(project(":imgui:bindings:jni"))
+        implementation(project(":extensions:imgui-node-editor:bindings:jni"))
     }
 
-    implementation(libs.libFdxImguiExt)
     implementation(libs.libFdxBackendDesktop)
     runtimeOnly(libs.libFdxFdxDesktop)
     runtimeOnly(libs.libFdxGlDesktop)

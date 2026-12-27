@@ -17,7 +17,7 @@ dependencies {
         implementation(libs.bundles.jImGuiJniArtifacts)
     }
     else {
-        implementation(project(":imgui:desktop:jni"))
+        implementation(project(":imgui:bindings:jni"))
     }
 
     implementation(libs.libFdxBackendDesktop)

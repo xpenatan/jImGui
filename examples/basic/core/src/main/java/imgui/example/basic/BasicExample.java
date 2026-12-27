@@ -1,23 +1,19 @@
 package imgui.example.basic;
 
-import com.github.xpenatan.jparser.runtime.helper.NativeBoolArray;
-import com.github.xpenatan.jparser.runtime.helper.NativeInt;
-import com.github.xpenatan.jparser.runtime.helper.NativeIntArray;
-import imgui.ImGui;
+import static imgui.ImGuiLoader.temp;
+import static imgui.ImGuiLoader.internal;
+import static imgui.ImGuiLoader.imGui;
 import imgui.enums.ImGuiCol;
 import imgui.enums.ImGuiCond;
 import imgui.enums.ImGuiDir;
 import imgui.ImGuiDockNode;
 import imgui.enums.ImGuiDockNodeFlags;
 import imgui.enums.ImGuiDockNodeFlagsPrivate_;
-import imgui.ImGuiInternal;
 import imgui.ImGuiStyle;
 import imgui.enums.ImGuiStyleVar;
 import imgui.enums.ImGuiTabBarFlags;
 import imgui.ImGuiViewport;
 import imgui.enums.ImGuiWindowFlags;
-import imgui.ImTemp;
-import imgui.ImVec2;
 import imgui.ImVec4;
 import imgui.example.basic.renderer.ColorRenderer;
 import imgui.example.basic.renderer.DragAndDropRenderer;
@@ -54,11 +50,11 @@ public class BasicExample extends ImGuiRenderer {
         renderers.add(new DragAndDropRenderer());
         renderers.add(new ModalRenderer());
 
-        ImGuiStyle style = ImGui.GetStyle();
+        ImGuiStyle style = imGui().GetStyle();
 
-        ImVec4 headerColor = style.get_Colors(ImGuiCol.Header.getValue());
-        System.out.println("Color before: R: " + headerColor.get_x() + " G: " + headerColor.get_y() + " B: " + headerColor.get_z() + " A: " + headerColor.get_w());
-        style.set_Colors(ImGuiCol.Header.getValue(), ImTemp.ImVec4_1(0.3f, 0.3f, 0.3f, 1f));
+        ImVec4 headerColor = style.getColors(ImGuiCol.Header.getValue());
+        System.out.println("Color before: R: " + headerColor.getX() + " G: " + headerColor.getY() + " B: " + headerColor.getZ() + " A: " + headerColor.getW());
+        style.setColors(ImGuiCol.Header.getValue(), temp().ImVec4_1(0.3f, 0.3f, 0.3f, 1f));
     }
 
     @Override
@@ -69,32 +65,32 @@ public class BasicExample extends ImGuiRenderer {
             renderDock();
         }
         else {
-            ImGui.ShowDemoWindow();
+            imGui().ShowDemoWindow();
 
             if(init == false) {
                 init = true;
-                ImGui.SetNextWindowSize(new ImVec2(400, 400), ImGuiCond.Once);
+                imGui().SetNextWindowSize(temp().ImVec2_1(400, 400), ImGuiCond.Once);
             }
 
-            ImGui.Begin("Hello");
+            imGui().Begin("Hello");
             renderItems();
-            ImGui.End();
+            imGui().End();
         }
     }
     private void renderItems() {
 
-        double v = ImGui.GetTime();
+        double v = imGui().GetTime();
 
-        ImGui.Text("Time: " + v);
+        imGui().Text("Time: " + v);
 
-        if(ImGui.BeginTabBar("##Renderer", ImGuiTabBarFlags.FittingPolicyScroll.or(ImGuiTabBarFlags.Reorderable))) {
+        if(imGui().BeginTabBar("##Renderer", ImGuiTabBarFlags.FittingPolicyScroll.or(ImGuiTabBarFlags.Reorderable))) {
             for(UIRenderer renderer : renderers) {
-                if(ImGui.BeginTabItem(renderer.getName())) {
+                if(imGui().BeginTabItem(renderer.getName())) {
                     renderer.render();
-                    ImGui.EndTabItem();
+                    imGui().EndTabItem();
                 }
             }
-            ImGui.EndTabBar();
+            imGui().EndTabBar();
         }
     }
 
@@ -104,7 +100,7 @@ public class BasicExample extends ImGuiRenderer {
     ImGuiDockNodeFlags dockspace_flags = ImGuiDockNodeFlags.PassthruCentralNode;
     int dockspace_id;
 
-    NativeInt tmp01 = new NativeInt();
+    int[] tmp01 = new int[1];
 
     private void renderDock() {
 
@@ -115,210 +111,210 @@ public class BasicExample extends ImGuiRenderer {
 
         if ((dockspace_flags.and(ImGuiDockNodeFlags.PassthruCentralNode).getValue()) > 0)
             window_flags = window_flags.or(ImGuiWindowFlags.NoBackground);
-        ImGuiViewport imGuiViewport = ImGui.GetMainViewport();
+        ImGuiViewport imGuiViewport = imGui().GetMainViewport();
 
-        ImGui.SetNextWindowPos(imGuiViewport.get_Pos());
-        ImGui.SetNextWindowSize(imGuiViewport.get_Size());
+        imGui().SetNextWindowPos(imGuiViewport.getPos());
+        imGui().SetNextWindowSize(imGuiViewport.getSize());
 
         // Create docking space
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, ImTemp.ImVec2_1(0.0f, 0.0f));
-        ImGui.Begin("DockSpace111", NativeBoolArray.NULL, window_flags);
-        ImGui.PopStyleVar();
+        imGui().PushStyleVar(ImGuiStyleVar.WindowPadding, temp().ImVec2_1(0.0f, 0.0f));
+        imGui().Begin("DockSpace111", new boolean[]{true}, window_flags);
+        imGui().PopStyleVar();
 
-        dockspace_id = ImGui.GetID("MyDockSpace");
+        dockspace_id = imGui().GetID("MyDockSpace");
         if (!first) {
             // Dock all windows when app start
             first = true;
             resetLayout(0);
         }
-        ImGui.DockSpace(dockspace_id, ImTemp.ImVec2_1(0f, 0f), dockspace_flags);
+        imGui().DockSpace(dockspace_id, temp().ImVec2_1(0f, 0f), dockspace_flags);
 
-        ImGui.End();
+        imGui().End();
         // End of docking space
 
         renderMenu();
 
-        ImGui.ShowDemoWindow();
+        imGui().ShowDemoWindow();
 
-        ImGui.Begin("Game Window");
-        ImGui.End();
-        ImGui.Begin("Hierarchy");
-        ImGui.End();
-        ImGui.Begin("Assets");
-        ImGui.End();
+        imGui().Begin("Game Window");
+        imGui().End();
+        imGui().Begin("Hierarchy");
+        imGui().End();
+        imGui().Begin("Assets");
+        imGui().End();
 
-        if(ImGui.Begin("Inspector")) {
+        if(imGui().Begin("Inspector")) {
         }
-        ImGui.End();
+        imGui().End();
 
-        if(ImGui.Begin("Game Editor")) {
+        if(imGui().Begin("Game Editor")) {
             renderItems();
         }
-        ImGui.End();
-        ImGui.Begin("GUI Editor");
-        ImGui.End();
+        imGui().End();
+        imGui().Begin("GUI Editor");
+        imGui().End();
 
     }
 
     private boolean resetLayout(int layout) {
-        ImGuiViewport imGuiViewport = ImGui.GetMainViewport();
+        ImGuiViewport imGuiViewport = imGui().GetMainViewport();
 
-        ImGui.SetWindowFocus(null);
-        ImGuiInternal.DockBuilderRemoveNode(dockspace_id); // clear any previous layout
-        dockspace_id = ImGuiInternal.DockBuilderAddNode(dockspace_id, dockspace_flags.getCustom().setValue(
+        imGui().ClearWindowFocus();
+        internal().DockBuilderRemoveNode(dockspace_id); // clear any previous layout
+        dockspace_id = internal().DockBuilderAddNode(dockspace_id, dockspace_flags.getCustom().setValue(
                 dockspace_flags.getValue() | ImGuiDockNodeFlagsPrivate_.DockSpace.getValue()));
-        ImGuiDockNode rootNode = ImGuiInternal.DockBuilderGetNode(dockspace_id);
-        if(rootNode == null || rootNode.native_isNULL()) {
+        ImGuiDockNode rootNode = internal().DockBuilderGetNode(dockspace_id);
+        if(rootNode == null || rootNode.isDisposed()) {
             return false;
         }
-        ImGuiInternal.DockBuilderSetNodeSize(dockspace_id, imGuiViewport.get_Size());
+        internal().DockBuilderSetNodeSize(dockspace_id, imGuiViewport.getSize());
 
         int centralID = 0;
 
         if(layout == 0 ) {
             int rightId = splitNode(dockspace_id, ImGuiDir.Right, 0.2f, tmp01);
-            int leftId = tmp01.getValue();
+            int leftId = tmp01[0];
             if(rightId == 0 || leftId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             int bottomId = splitNode(leftId, ImGuiDir.Down, 0.3f, tmp01);
-            int topId = tmp01.getValue();
+            int topId = tmp01[0];
             if(bottomId == 0 || topId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
             int topLeft = splitNode(topId, ImGuiDir.Left, 0.4f, tmp01);
-            centralID = tmp01.getValue();
+            centralID = tmp01[0];
             if(topLeft == 0 || centralID == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             int rightTopId = splitNode(rightId, ImGuiDir.Up, 0.5f, tmp01);
-            int rightBottomId = tmp01.getValue();
+            int rightBottomId = tmp01[0];
             if(rightTopId == 0 || rightBottomId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             int bottomLeftId = splitNode(bottomId, ImGuiDir.Left, 0.4f, tmp01);
-            int bottomRightId = tmp01.getValue();
+            int bottomRightId = tmp01[0];
             if(bottomLeftId == 0 || bottomRightId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             // Plug in all layout ids to window title
-            ImGuiInternal.DockBuilderDockWindow("Game Editor", centralID);
-            ImGuiInternal.DockBuilderDockWindow("GUI Editor", centralID);
-            ImGuiInternal.DockBuilderDockWindow("Game Window", topLeft);
-            ImGuiInternal.DockBuilderDockWindow("Dear ImGui Demo", bottomRightId);
-            ImGuiInternal.DockBuilderDockWindow("Hierarchy", rightTopId);
-            ImGuiInternal.DockBuilderDockWindow("Inspector", rightBottomId);
-            ImGuiInternal.DockBuilderDockWindow("Assets", bottomLeftId);
+            internal().DockBuilderDockWindow("Game Editor", centralID);
+            internal().DockBuilderDockWindow("GUI Editor", centralID);
+            internal().DockBuilderDockWindow("Game Window", topLeft);
+            internal().DockBuilderDockWindow("Dear ImGui Demo", bottomRightId);
+            internal().DockBuilderDockWindow("Hierarchy", rightTopId);
+            internal().DockBuilderDockWindow("Inspector", rightBottomId);
+            internal().DockBuilderDockWindow("Assets", bottomLeftId);
         }
         else {
             int rightId = splitNode(dockspace_id, ImGuiDir.Right, 0.2f, tmp01);
 
-            int leftId = tmp01.getValue();
+            int leftId = tmp01[0];
             if(rightId == 0 || leftId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             int bottomId = splitNode(leftId, ImGuiDir.Down, 0.2f, tmp01);
-            int topId = tmp01.getValue();
+            int topId = tmp01[0];
             if(bottomId == 0 || topId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             int leftLeftId = splitNode(topId, ImGuiDir.Left, 0.2f, tmp01);
-            int middleId = tmp01.getValue();
+            int middleId = tmp01[0];
             if(leftLeftId == 0 || middleId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             int middleLeftId = splitNode(middleId, ImGuiDir.Left, 0.5f, tmp01);
-            centralID = tmp01.getValue();
+            centralID = tmp01[0];
             if(middleLeftId == 0 || centralID == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
             int rightTopId = splitNode(rightId, ImGuiDir.Up, 0.5f, tmp01);
-            int rightBottomId = tmp01.getValue();
+            int rightBottomId = tmp01[0];
             if(rightTopId == 0 || rightBottomId == 0) {
-                ImGuiInternal.DockBuilderFinish(dockspace_id);
+                internal().DockBuilderFinish(dockspace_id);
                 return false;
             }
 
-            ImGuiInternal.DockBuilderDockWindow("Game Editor", centralID);
-            ImGuiInternal.DockBuilderDockWindow("GUI Editor", centralID);
-            ImGuiInternal.DockBuilderDockWindow("Game Window", middleLeftId);
-            ImGuiInternal.DockBuilderDockWindow("Dear ImGui Demo", rightBottomId);
-            ImGuiInternal.DockBuilderDockWindow("Hierarchy", leftLeftId);
-            ImGuiInternal.DockBuilderDockWindow("Inspector", rightTopId);
-            ImGuiInternal.DockBuilderDockWindow("Assets", bottomId);
+            internal().DockBuilderDockWindow("Game Editor", centralID);
+            internal().DockBuilderDockWindow("GUI Editor", centralID);
+            internal().DockBuilderDockWindow("Game Window", middleLeftId);
+            internal().DockBuilderDockWindow("Dear ImGui Demo", rightBottomId);
+            internal().DockBuilderDockWindow("Hierarchy", leftLeftId);
+            internal().DockBuilderDockWindow("Inspector", rightTopId);
+            internal().DockBuilderDockWindow("Assets", bottomId);
         }
 
-        ImGuiDockNode node = ImGuiInternal.DockBuilderGetNode(centralID);
-        if(node != null && !node.native_isNULL()) {
+        ImGuiDockNode node = internal().DockBuilderGetNode(centralID);
+        if(node != null && !node.isDisposed()) {
             // Select Game editor tab
-            int gameEditor = ImGuiInternal.ImHashStr("Game Editor", 0, 0);
-            int id = ImGuiInternal.ImHashStr("#TAB", 0, gameEditor);
-            node.set_SelectedTabId(id);
+            int gameEditor = internal().ImHashStr("Game Editor", 0, 0);
+            int id = internal().ImHashStr("#TAB", 0, gameEditor);
+            node.setSelectedTabId(id);
         }
 
-        ImGuiInternal.DockBuilderFinish(dockspace_id);
+        internal().DockBuilderFinish(dockspace_id);
         return true;
     }
 
-    private int splitNode(int nodeId, ImGuiDir splitDir, float sizeRatio, NativeInt outIdAtOppositeDir) {
+    private int splitNode(int nodeId, ImGuiDir splitDir, float sizeRatio, int[] outIdAtOppositeDir) {
         if(!hasDockNode(nodeId)) {
-            outIdAtOppositeDir.set(0);
+            outIdAtOppositeDir[0] = 0;
             return 0;
         }
-        outIdAtOppositeDir.set(0);
-        return ImGuiInternal.DockBuilderSplitNode(nodeId, splitDir, sizeRatio, NativeIntArray.NULL, outIdAtOppositeDir);
+        outIdAtOppositeDir[0] = 0;
+        return internal().DockBuilderSplitNode(nodeId, splitDir, sizeRatio, new int[1], outIdAtOppositeDir);
     }
 
     private boolean hasDockNode(int nodeId) {
         if(nodeId == 0) {
             return false;
         }
-        ImGuiDockNode node = ImGuiInternal.DockBuilderGetNode(nodeId);
-        return node != null && !node.native_isNULL();
+        ImGuiDockNode node = internal().DockBuilderGetNode(nodeId);
+        return node != null && !node.isDisposed();
     }
 
     private void renderMenu() {
-        if(ImGui.BeginMainMenuBar()) {
-            if(ImGui.BeginMenu("File")) {
-                if(ImGui.MenuItem("Save")) {
+        if(imGui().BeginMainMenuBar()) {
+            if(imGui().BeginMenu("File")) {
+                if(imGui().MenuItem("Save")) {
                 }
-                if(ImGui.MenuItem("Load")) {
+                if(imGui().MenuItem("Load")) {
                 }
-                ImGui.EndMenu();
+                imGui().EndMenu();
             }
 
-            if(ImGui.BeginMenu("View")) {
-                if(ImGui.BeginMenu("Layout")) {
-                    if(ImGui.MenuItem("Layout 01")) {
+            if(imGui().BeginMenu("View")) {
+                if(imGui().BeginMenu("Layout")) {
+                    if(imGui().MenuItem("Layout 01")) {
                         resetLayout(0);
                     }
-                    if(ImGui.MenuItem("Layout 02")) {
+                    if(imGui().MenuItem("Layout 02")) {
                         resetLayout(1);
                     }
 
-                    ImGui.EndMenu();
+                    imGui().EndMenu();
                 }
 
-                ImGui.EndMenu();
+                imGui().EndMenu();
             }
-            ImGui.EndMainMenuBar();
+            imGui().EndMainMenuBar();
         }
     }
 }

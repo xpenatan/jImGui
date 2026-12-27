@@ -16,8 +16,6 @@ dependencies {
     }
     else {
         compileOnly(project(":imgui:core"))
-        compileOnly(project(":extensions:imlayout:imlayout-core"))
+        compileOnly(project(":extensions:imlayout:core"))
     }
-
-    implementation(libs.jParserLoaderCore)
 }

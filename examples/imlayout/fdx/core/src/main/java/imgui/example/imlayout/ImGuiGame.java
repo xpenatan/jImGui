@@ -4,8 +4,8 @@ import imgui.example.renderer.ImGuiExampleApplication;
 import imgui.example.renderer.ImGuiRenderer;
 import imgui.extension.imlayout.ImLayoutLoader;
 import io.github.libfdx.core.FdxException;
-import io.github.libfdx.graphics.GraphicsAttachmentProvider;
-import io.github.libfdx.imgui.FdxImGuiRenderer;
+import io.github.libfdx.graphics.attachment.GraphicsAttachmentProvider;
+import imgui.fdx.FdxImGuiRenderer;
 
 public class ImGuiGame extends ImGuiExampleApplication {
     public ImGuiGame(FdxImGuiRenderer renderer) {

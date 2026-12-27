@@ -16,6 +16,6 @@ dependencies {
         compileOnlyApi(libs.jImGuiTextEditCore)
     }
     else {
-        compileOnlyApi(project(":extensions:ImGuiColorTextEdit:textedit-core"))
+        compileOnlyApi(project(":extensions:ImGuiColorTextEdit:core"))
     }
 }
