@@ -17,7 +17,6 @@ include(":imgui:core")
 include(":imgui:bindings:jni")
 include(":imgui:bindings:ffm")
 include(":imgui:bindings:web")
-include(":imgui:android:jni")
 
 // Backend implementations
 include(":backends:fdx")

@@ -1,3 +1,5 @@
+import com.github.xpenatan.jparser.gradle.NativeProjectTask
+
 plugins {
     alias(libs.plugins.jParserPlugin)
 }
@@ -57,18 +59,6 @@ jParser {
     }
 }
 
-// The Android module packages the four jParser installations in one AAR.
-tasks.matching { it.name == "jni_android_release" }.configureEach {
-    val installed = layout.buildDirectory.dir("jParser")
-    val jniLibs = layout.buildDirectory.dir("staged/android")
-    doLast {
-        fun stage(abi: String) {
-            installed.get().file("android-$abi-jni-shared/lib/libimgui.so").asFile
-                .copyTo(jniLibs.get().file("$abi/libimgui.so").asFile, overwrite = true)
-        }
-        stage("arm64-v8a")
-        stage("armeabi-v7a")
-        stage("x86")
-        stage("x86_64")
-    }
+tasks.withType<NativeProjectTask>().configureEach {
+    dependsOn(":imgui:download:imgui_download_source")
 }

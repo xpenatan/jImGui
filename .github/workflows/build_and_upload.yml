@@ -74,13 +74,13 @@ jobs:
         if: matrix.target == 'android'
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-        run: ./gradlew :imgui:builder:jni_android_release :imgui:android:jni:bundleReleaseAar
+        run: ./gradlew :imgui:builder:jni_android_release
       - uses: actions/upload-artifact@v7
         if: matrix.target == 'android'
         with:
           name: android
           if-no-files-found: error
-          path: imgui/builder/build/staged/android/
+          path: imgui/bindings/jni/build/classifiers/android-*.jar
 
       - name: Build Wasm host and side modules
         if: matrix.target == 'web'
@@ -119,7 +119,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: android
-          path: imgui/builder/build/staged/android
+          path: imgui/bindings/jni/build/classifiers
+      - name: Verify Android JNI classifiers
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            jar tf "imgui/bindings/jni/build/classifiers/android-$abi.jar" | grep -Fx "lib/$abi/libimgui.so"
+          done
       - name: Generate Java bindings
         run: ./gradlew api_generate_sources
 

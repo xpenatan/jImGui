@@ -64,17 +64,35 @@ android {
     }
 }
 
+if (examplesUseMavenArtifacts) {
+    dependencies {
+        implementation(libs.jImGuiGdxGl)
+        implementation(libs.jImGuiImguiJni)
+        runtimeOnly(variantOf(libs.jImGuiImguiJni) { classifier("android-arm64-v8a") })
+        runtimeOnly(variantOf(libs.jImGuiImguiJni) { classifier("android-armeabi-v7a") })
+        runtimeOnly(variantOf(libs.jImGuiImguiJni) { classifier("android-x86") })
+        runtimeOnly(variantOf(libs.jImGuiImguiJni) { classifier("android-x86_64") })
+    }
+} else {
+    val classifiers = project(":imgui:bindings:jni").layout.buildDirectory.dir("classifiers")
+    val androidAbi = providers.gradleProperty("androidAbi").getOrElse("*")
+    val imguiNatives = fileTree(classifiers) {
+        include("android-$androidAbi.jar")
+    }.builtBy(":imgui:builder:jni_android_release")
+    dependencies {
+        implementation(project(":backends:gdx:gl"))
+        implementation(project(":imgui:bindings:jni")) {
+            attributes {
+                attribute(Attribute.of("com.github.xpenatan.jparser.target", String::class.java), "bindings")
+            }
+        }
+        runtimeOnly(imguiNatives)
+    }
+}
+
 dependencies {
     implementation(project(":examples:basic:core"))
     implementation(project(":examples:basic:gdx:core"))
-    if(examplesUseMavenArtifacts) {
-        implementation(libs.jImGuiGdxGl)
-        implementation(libs.jImGuiImguiAndroid)
-    }
-    else {
-        implementation(project(":backends:gdx:gl"))
-        implementation(project(":imgui:android:jni"))
-    }
     implementation(libs.gdxBackendAndroid)
 
     gdxNativeClassifiers.forEach { (abi, nativeClassifier) ->

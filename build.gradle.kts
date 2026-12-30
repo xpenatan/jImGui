@@ -82,7 +82,6 @@ easyPublishing {
         ":extensions:imgui-node-editor:bindings:jni",
         ":extensions:imgui-node-editor:bindings:ffm",
         ":extensions:imgui-node-editor:bindings:web",
-        ":imgui:android:jni",
     )
 
     groupId.set(libs.versions.jImGuiGroup)

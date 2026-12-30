@@ -29,7 +29,7 @@ The unqualified build tasks include [ImLayout](extensions/imlayout), [ImGuiColor
 Run `:imgui:builder:jni_windows_x64_release` to build just ImGui on Windows.
 
 ```sh
-./gradlew :imgui:builder:jni_android_release :imgui:android:jni:bundleReleaseAar
+./gradlew :imgui:builder:jni_android_release
 ./gradlew web_wasm_release
 ./gradlew :examples:basic:gdx:platform:web:gl:imgui_basic_wasm_gdx_web_gl_run
 ```
@@ -98,7 +98,26 @@ dependencies {
 
 For FFM use `imgui-ffm` and `imgui-ffm_desktop` with JDK 25 and `--enable-native-access=ALL-UNNAMED`.
 To ship a single host, replace `_desktop` with `_windows_x64`, `_linux_x64`, `_mac_x64` or `_mac_arm64`.
-For Android use `imgui-android`.
+
+### Android
+
+Android uses the same `imgui-jni` binding as desktop. Add one native classifier for each ABI you ship.
+
+```kotlin
+dependencies {
+    implementation("com.github.xpenatan.jImGui:imgui-jni:$jImGuiVersion")
+    runtimeOnly("com.github.xpenatan.jImGui:imgui-jni:$jImGuiVersion:android-arm64-v8a")
+    runtimeOnly("com.github.xpenatan.jImGui:imgui-jni:$jImGuiVersion:android-armeabi-v7a")
+    runtimeOnly("com.github.xpenatan.jImGui:imgui-jni:$jImGuiVersion:android-x86")
+    runtimeOnly("com.github.xpenatan.jImGui:imgui-jni:$jImGuiVersion:android-x86_64")
+}
+```
+
+Local Android example builds generate the native JARs in `imgui/bindings/jni/build/classifiers/`. To build only the x86_64 native library for an emulator, run `./gradlew :imgui:builder:jni_android_release -PandroidAbi=x86_64`.
+
+Before publishing locally, run `./gradlew :imgui:builder:jni_android_release` separately. Gradle attaches the Android JARs present when the publishing build starts.
+
+### WebAssembly
 
 The web examples target TeaVM WebAssembly GC only. Add both the web binding and its Wasm runtime.
 
