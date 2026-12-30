@@ -34,9 +34,10 @@ public class ImGuiGdxInput extends InputAdapter {
             mouseDown1 = true;
         if(button == Buttons.MIDDLE)
             mouseDown2 = true;
-        ImGuiIO getIO = imGui().GetIO();
-        wantCaptureMouse = getIO.getWantCaptureMouse();
+        wantCaptureMouse = io.getWantCaptureMouse();
 
+        // A tap can arrive without a preceding move or drag.
+        io.AddMousePosEvent(screenX, screenY);
         io.AddMouseButtonEvent(button, true);
 
         if(wantCaptureMouse)
@@ -68,6 +69,7 @@ public class ImGuiGdxInput extends InputAdapter {
         if(button == Buttons.MIDDLE)
             mouseDown2 = false;
 
+        io.AddMousePosEvent(screenX, screenY);
         io.AddMouseButtonEvent(button, false);
         wantCaptureMouse = false;
         return false;
